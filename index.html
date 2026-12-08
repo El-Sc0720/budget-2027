@@ -100,21 +100,14 @@ footer { font-size: 12.5px; color: var(--muted); }
   <section class="bar-top no-print">
     <label class="field">Дата расчёта <input type="date" id="asof" min="2026-01-01" max="2028-12-31"></label>
     <button class="btn" id="today" type="button">Сегодня</button>
+    <label class="field">Организация, если её нет в реестре
+      <select id="deforg"></select>
+    </label>
     <button class="btn" id="csv" type="button">Копировать сводку для Excel</button>
     <button class="btn" id="print" type="button">Печать / PDF</button>
     <span class="muted">Акты и платежи — нарастающим итогом по дату расчёта включительно.</span>
   </section>
 
-  <section class="bar-top card no-print" id="settings">
-    <label class="field">Организация, если её нет в реестре
-      <select id="deforg"></select>
-    </label>
-    <label class="field">Курс USD, ₽
-      <input type="text" inputmode="decimal" id="usd" style="width:120px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
-    </label>
-    <button class="btn" id="usd-cbr" type="button">Курс ЦБ на вчера</button>
-    <span class="muted" id="usd-src">—</span>
-  </section>
 
   <section class="card warns" id="warns" hidden>
     <h2>Проверьте файл</h2>
@@ -137,7 +130,7 @@ footer { font-size: 12.5px; color: var(--muted); }
         <tbody id="sumrows"></tbody>
       </table>
     </div>
-    <p class="muted">Платежи — заявки со статусом платежа «Проведен» по дате платежа. Акты — документы из столбца «Основание» по дате акта; один и тот же акт в нескольких строках считается один раз. «Заявки в работе» — ещё не оплаченные заявки, в платежи и остатки не входят. Валютные суммы пересчитаны в рубли по курсу, указанному выше. ИТОГО — по статьям бюджета; записи без однозначной статьи показаны отдельно.</p>
+    <p class="muted">Платежи — заявки со статусом платежа «Проведен» по дате платежа. Акты — документы из столбца «Основание» по дате акта; один и тот же акт в нескольких строках считается один раз. «Заявки в работе» — ещё не оплаченные заявки, в платежи и остатки не входят. Все суммы — в рублях. ИТОГО — по статьям бюджета; записи без однозначной статьи показаны отдельно.</p>
   </section>
 
   <section class="card warns" id="unassigned" hidden>
@@ -170,14 +163,14 @@ footer { font-size: 12.5px; color: var(--muted); }
     <div class="reg-panel" data-panel="acts">
       <p class="muted" id="cnt-acts"></p>
       <div class="tablewrap card" style="padding:0"><table>
-        <thead><tr><th>Стр.</th><th>Дата акта</th><th>Статья</th><th>Контрагент</th><th>Акт</th><th class="r">Сумма</th><th class="r">В рублях</th><th>Примечание</th></tr></thead>
+        <thead><tr><th>Стр.</th><th>Дата акта</th><th>Статья</th><th>Контрагент</th><th>Акт</th><th class="r">Сумма, ₽</th><th>Примечание</th></tr></thead>
         <tbody id="reg-acts"></tbody>
       </table></div>
     </div>
     <div class="reg-panel" data-panel="payments" hidden>
       <p class="muted" id="cnt-payments"></p>
       <div class="tablewrap card" style="padding:0"><table>
-        <thead><tr><th>Стр.</th><th>Дата платежа</th><th>Статья</th><th>Контрагент</th><th>Заявка</th><th class="r">Сумма</th><th class="r">В рублях</th><th>Статус платежа</th><th>Основание</th></tr></thead>
+        <thead><tr><th>Стр.</th><th>Дата платежа</th><th>Статья</th><th>Контрагент</th><th>Заявка</th><th class="r">Сумма, ₽</th><th>Статус платежа</th><th>Основание</th></tr></thead>
         <tbody id="reg-payments"></tbody>
       </table></div>
     </div>
@@ -221,7 +214,7 @@ footer { font-size: 12.5px; color: var(--muted); }
   <footer>
     <details>
       <summary>Как считается</summary>
-      <p>Бюджет — утверждённый СД2027 из «Департамент_СД27-28_ver.3.xlsx»: 55 706 180 ₽ по пяти статьям (или лист «Бюджет», если он есть в файле). Реестр — лист со столбцами «Строка бюджета», «Сумма», «Валюта», «Дата платежа», «Основание», «Статус платежа»; столбцы находятся по заголовкам, порядок не важен. Статья определяется по строке бюджета и организации (столбец «Организация» или организация по умолчанию). «Бюджет − акты» — сколько ещё не закрыто подписанными актами; «бюджет − платежи» — сколько ещё не оплачено. Курс USD — курс ЦБ РФ на вчерашний день (зеркало cbr-xml-daily.ru) или введённый вручную.</p>
+      <p>Бюджет — утверждённый СД2027 из «Департамент_СД27-28_ver.3.xlsx»: 55 706 180 ₽ по пяти статьям (или лист «Бюджет», если он есть в файле). Реестр — лист со столбцами «Строка бюджета», «Сумма», «Валюта», «Дата платежа», «Основание», «Статус платежа»; столбцы находятся по заголовкам, порядок не важен. Статья определяется по строке бюджета и организации (столбец «Организация» или организация по умолчанию). «Бюджет − акты» — сколько ещё не закрыто подписанными актами; «бюджет − платежи» — сколько ещё не оплачено.</p>
       <p>Общие данные — файл data.json рядом со страницей; его публикует ответственный кнопкой «Опубликовать для всех». Внимание: репозиторий публичный, поэтому опубликованный реестр может прочитать любой, у кого есть ссылка. Excel, открытый кнопкой «у себя», читается прямо в браузере и никуда не отправляется, пока его не опубликовали.</p>
     </details>
     <p><a href="#admin" id="admin-link" style="color:var(--muted)">Обновление данных (для ответственного)</a></p>
@@ -346,6 +339,8 @@ footer { font-size: 12.5px; color: var(--muted); }
     return { sheets, date1904 };
   }
 
+  function isRub(c) { return !c || /^(rub|rur|руб|₽|р\.?)$/i.test(String(c).trim()); }
+
   /* ---------- Значения ---------- */
   const pad = (n) => String(n).padStart(2, '0');
   function toISODate(v, date1904) {
@@ -452,7 +447,9 @@ footer { font-size: 12.5px; color: var(--muted); }
       if (!r.cells.some((v) => v !== undefined && v !== null && String(v).trim() !== '')) return;
       const amount = toNum(get(r, 'amount'));
       if (!Number.isFinite(amount)) { warnings.push('Реестр, строка ' + r.r + ': нет суммы или сумма не число — строка не учтена.'); return; }
-      const currency = String(get(r, 'currency') ?? 'RUB').trim() || 'RUB';
+      const curRaw = String(get(r, 'currency') ?? '').trim();
+      if (curRaw && !isRub(curRaw)) warnings.push('Реестр, строка ' + r.r + ': указана валюта «' + curRaw + '» — сумма ' + amount + ' учтена как рубли. Укажите сумму в рублях.');
+      const currency = 'RUB';
       const res = lineByService(budget, get(r, 'line'), get(r, 'org'), opts.defaultOrg);
       const counterparty = String(get(r, 'counterparty') ?? '').trim();
       const basis = String(get(r, 'basis') ?? '').trim();
@@ -532,7 +529,6 @@ footer { font-size: 12.5px; color: var(--muted); }
   /* ---------- Расчёт ---------- */
   const r2 = (x) => Math.round(x * 100) / 100;
   const pct = (a, b) => (b ? Math.round(a / b * 1000) / 10 : 0);
-  const isRub = (c) => !c || /^(rub|rur|руб|₽|р\.?)$/i.test(String(c).trim());
   function toRub(r, rates) {
     if (isRub(r.currency)) return r.amount;
     const k = rates && Number(rates[String(r.currency).trim().toUpperCase()]);
@@ -622,40 +618,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     } catch (e) { /* общих данных нет — работаем локально */ }
   }
 
-  const rates = () => ({ USD: Number(settings.usd) || 0 });
-
-  /* ---------- Курс ЦБ РФ на вчера ---------- */
-  async function fetchCbr() {
-    const src = $('usd-src');
-    const y = new Date(now); y.setDate(y.getDate() - 1);
-    const want = iso(y);
-    src.textContent = 'Запрашиваю курс ЦБ РФ на ' + ddmm(want) + '…';
-    for (let i = 0; i < 10; i++) {
-      const d = new Date(y); d.setDate(d.getDate() - i);
-      const url = 'https://www.cbr-xml-daily.ru/archive/' + d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + '/daily_json.js';
-      try {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (r.status === 404) continue;
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const j = await r.json();
-        const u = j && j.Valute && j.Valute.USD;
-        if (!u) throw new Error('нет USD');
-        const v = Math.round(u.Value / (u.Nominal || 1) * 10000) / 10000;
-        settings.usd = v;
-        settings.usdFor = want;
-        settings.usdSrc = 'ЦБ РФ, курс на ' + ddmm(iso(d)) + (i ? ' (последний установленный до ' + ddmm(want) + ')' : '');
-        store.set(SET, settings);
-        $('usd').value = nf4.format(v);
-        render();
-        return;
-      } catch (e) {
-        src.textContent = 'Не удалось получить курс ЦБ (' + (e.message || e) + '). Введите курс вручную.' + (settings.usd ? ' Сейчас используется ' + nf4.format(settings.usd) + ' ₽.' : '');
-        src.classList.add('err');
-        return;
-      }
-    }
-    src.textContent = 'Курс ЦБ за последние 10 дней не найден. Введите курс вручную.';
-  }
+  const rates = () => ({});
 
   /* ---------- Загрузка файла ---------- */
   function rebuild() {
@@ -705,15 +668,6 @@ footer { font-size: 12.5px; color: var(--muted); }
     if (wbCache) rebuild(); else if (model.fileName && source === 'local') $('fileinfo').textContent = 'Организация изменена — откройте файл реестра заново, чтобы пересчитать.';
     render();
   });
-  const usdIn = $('usd');
-  usdIn.value = settings.usd ? nf4.format(settings.usd) : '';
-  usdIn.addEventListener('change', () => {
-    const v = C.toNum(usdIn.value);
-    if (v > 0) { settings.usd = v; settings.usdSrc = 'введён вручную'; settings.usdFor = ''; store.set(SET, settings); $('usd-src').classList.remove('err'); }
-    usdIn.value = settings.usd ? nf4.format(settings.usd) : '';
-    render();
-  });
-  $('usd-cbr').addEventListener('click', fetchCbr);
 
   document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
     tab = b.dataset.tab;
@@ -726,7 +680,7 @@ footer { font-size: 12.5px; color: var(--muted); }
     if (!result) return;
     const num = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
     const clean = (v) => String(v).replace(/[\t\r\n]+/g, ' ');
-    const rows = [['Исполнение бюджета 2027 на ' + ddmm(asof) + (settings.usd ? ' (курс USD ' + String(settings.usd).replace('.', ',') + ' ₽, ' + settings.usdSrc + ')' : '')],
+    const rows = [['Исполнение бюджета 2027 на ' + ddmm(asof)],
       ['№', 'Статья', 'Бюджет', 'Акты', 'Платежи', 'Бюджет − акты', 'Бюджет − платежи', '% актов', '% оплат', 'Заявки в работе']];
     [...result.lines, result.total].forEach((r) => rows.push([r.id === 'ИТОГО' ? '' : r.id, r.label, num(r.budget), num(r.acts), num(r.payments), num(r.left_acts), num(r.left_pay), num(r.pct_acts), num(r.pct_pay), num(r.pending)]));
     if (result.unassigned.length) rows.push([], ['Не отнесены к статье: актов ' + num(result.unassignedSum.acts) + ', платежей ' + num(result.unassignedSum.payments) + ', заявок в работе ' + num(result.unassignedSum.pending)]);
@@ -811,8 +765,6 @@ footer { font-size: 12.5px; color: var(--muted); }
     const t = result.total;
     $('asof-label').textContent = ddmm(asof);
 
-    const src = $('usd-src');
-    if (!src.classList.contains('err')) src.textContent = settings.usd ? '1 USD = ' + nf4.format(settings.usd) + ' ₽ · ' + settings.usdSrc : 'Курс не задан — суммы в USD не пересчитаны.';
 
     const info = $('fileinfo');
     $('back-shared').hidden = !(shared && source === 'local');
@@ -837,7 +789,6 @@ footer { font-size: 12.5px; color: var(--muted); }
 
     const wl = $('warnlist'); wl.replaceChildren();
     const w = [...(model.warnings || [])];
-    if (result.noRate.length) w.unshift('Нет курса для валют: ' + result.noRate.join(', ') + ' — эти суммы не вошли в расчёт. Укажите курс выше.');
     w.slice(0, 50).forEach((x) => wl.append(el('li', null, x)));
     if (w.length > 50) wl.append(el('li', null, '…и ещё ' + (w.length - 50)));
     $('warns').hidden = !w.length;
@@ -970,7 +921,6 @@ footer { font-size: 12.5px; color: var(--muted); }
   function renderRegisters() {
     const ids = new Set(model.budget.map((b) => b.id));
     const lab = new Map(model.budget.map((b) => [b.id, b.id + '. ' + b.label]));
-    const orig = (r) => (String(r.currency || 'RUB').toUpperCase() === 'RUB' ? money(r.amount) + ' ₽' : money(r.amount) + ' ' + r.currency);
     [['acts', 'актов'], ['payments', 'платежей']].forEach(([k, word]) => {
       const all = result[k] || [];
       const rows = all.filter((r) => !filter || (filter === '?' ? !ids.has(r.line) : r.line === filter))
@@ -982,7 +932,7 @@ footer { font-size: 12.5px; color: var(--muted); }
         const lineCell = el('td', known ? null : 'neg', known || ('? ' + (r.line_text || 'не указана')));
         if (!known && r.why) lineCell.append(el('div', 'tag', r.why));
         else if (known && r.auto) lineCell.append(el('div', 'tag', 'организация по умолчанию'));
-        const cells = [el('td', 'tag', String(r.row)), el('td', null, r.date ? ddmm(r.date) : '—'), lineCell, el('td', null, r.counterparty), el('td', null, r.doc), el('td', 'r', orig(r)), el('td', 'r', rub(r.rub))];
+        const cells = [el('td', 'tag', String(r.row)), el('td', null, r.date ? ddmm(r.date) : '—'), lineCell, el('td', null, r.counterparty), el('td', null, r.doc), el('td', 'r', rub(r.rub))];
         if (k === 'acts') cells.push(el('td', null, (r.dup ? 'повтор акта — не учтён. ' : '') + (r.note || '')));
         else cells.push(el('td', null, r.payStatus || (r.paid === false ? 'не оплачен' : 'проведён')), el('td', null, r.note || ''));
         tr.append(...cells);
@@ -1002,7 +952,6 @@ footer { font-size: 12.5px; color: var(--muted); }
   render();
   loadShared();
   if (gh.token) checkToken();
-  if (!settings.usd || settings.usdFor !== iso(new Date(now.getTime() - 86400000))) { if (settings.usdSrc !== 'введён вручную' || !settings.usd) fetchCbr(); }
 })();
 </script>
 </body>
