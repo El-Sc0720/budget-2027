@@ -7,20 +7,27 @@
 <meta name="claude:search" content="Дашборд исполнения бюджета департамента на 2027 год. Пользователь открывает Excel-файл с реестрами актов и платежей, страница считает суммы нарастающим итогом и остатки по каждой статье и ИТОГО на выбранную дату. Плитки с итогами, полосы освоения по статьям, сводная таблица и график по месяцам.">
 <style>
 :root {
-  --bg: #f7f6f3; --panel: #ffffff; --fg: #1d1d1b; --muted: #6b6a66; --line: #e3e1db; --grid: #eceae4;
-  --acts: #3d6fb6; --pay: #2f9e77; --bad: #c2412d; --ok: #2f7d4f; --warn: #b7791f; --ref: #8a8880;
-  --tip: #ffffff; --shadow: 0 6px 24px rgba(0,0,0,.12); --radius: 10px;
+  color-scheme: light;
+  --bg: #f4f7f1; --panel: #ffffff; --fg: #1f2b23; --muted: #57685c; --line: #d3dfd0; --grid: #e6eee2;
+  --forest: #1b4332; --pine: #2d6a4f; --moss: #84a98c; --mist: #d8e2d4;
+  --acts: #a9783a; --pay: #2d6a4f; --bad: #b3402a; --ok: #2d6a4f; --warn: #a9783a; --ref: #5c4033;
+  --tip: #ffffff; --shadow: 0 6px 24px rgba(27,67,50,.16); --radius: 10px;
   --serif: Georgia, "Times New Roman", serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) { --bg: #1b1b1a; --panel: #242422; --fg: #ecebe7; --muted: #a3a19b; --line: #3a3936; --grid: #31302d;
-    --acts: #79a3e0; --pay: #5cc39d; --bad: #f07a63; --ok: #6cc28f; --warn: #e0a84a; --ref: #8f8d86; --tip: #2c2c2a; --shadow: 0 6px 24px rgba(0,0,0,.5); }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--sans); }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; display: flex; flex-direction: column; gap: 26px; }
-h1 { font: 400 30px/1.15 var(--serif); margin: 0; }
-h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; display: flex; flex-direction: column; gap: 26px; }
+h1 { font: 400 32px/1.15 var(--serif); margin: 0; }
+.top { background: var(--forest); color: #fff; position: relative; padding-bottom: 46px; }
+.top .in { max-width: 1200px; margin: 0 auto; padding: 28px 20px 20px; }
+.top .muted { color: var(--mist); margin: 8px 0 0; }
+.top .neg { color: #ffc9b8; }
+.trees { position: absolute; left: 0; right: 0; bottom: -1px; height: 46px; width: 100%; display: block; }
+.recon { margin-top: 12px; }
+.recon ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+.recon .btn { padding: 2px 10px; font-size: 13px; margin-left: 6px; }
+:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; color: var(--forest); }
 .muted { color: var(--muted); font-size: 13px; }
 .lead { margin: 10px 0 0; font-size: 16px; max-width: 80ch; }
 .lead b { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -29,9 +36,10 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 input[type=date], select { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
 .btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
-.btn:hover { border-color: var(--muted); }
-.btn-primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.drop { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.btn:hover { border-color: var(--pine); background: #eef4eb; }
+.btn-primary, .btn-primary:hover { background: var(--pine); color: #fff; border-color: var(--pine); }
+.btn-primary:hover { background: var(--forest); }
+.drop { background: var(--panel); border: 1.5px dashed var(--moss); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .drop.over { border-color: var(--acts); background: color-mix(in srgb, var(--acts) 8%, transparent); }
 .file-info { font-size: 13px; color: var(--muted); }
 .file-info b { color: var(--fg); font-weight: 600; }
@@ -51,7 +59,7 @@ input[type=date], select { font: inherit; color: var(--fg); background: var(--pa
 .bar-head .n { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .track { position: relative; height: 20px; background: var(--grid); border-radius: 5px; overflow: hidden; }
 .fill { position: absolute; left: 0; border-radius: 5px; }
-.fill.a { top: 0; height: 100%; background: var(--acts); opacity: .35; }
+.fill.a { top: 0; height: 100%; background: var(--acts); opacity: .5; }
 .fill.p { top: 6px; height: 8px; background: var(--pay); }
 .fill.over { background: var(--bad); opacity: 1; }
 .tip { position: absolute; pointer-events: none; background: var(--tip); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 8px; padding: 9px 11px; font-size: 13px; z-index: 10; min-width: 210px; }
@@ -60,22 +68,22 @@ input[type=date], select { font: inherit; color: var(--fg); background: var(--pa
 .tablewrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-th { font-size: 12.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+th { font-size: 12.5px; color: var(--forest); background: var(--grid); font-weight: 600; white-space: nowrap; }
 td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-tr.total td { font-weight: 700; border-top: 2px solid var(--fg); }
-.chart { position: relative; min-height: 270px; }
+tr.total td { font-weight: 700; border-top: 2px solid var(--pine); background: #eef4eb; }
+.chart { position: relative; }
+td.tag { display: table-cell; }
 .chart svg text { fill: var(--muted); font-size: 12px; font-family: var(--sans); }
 .empty { color: var(--muted); padding: 18px 0; margin: 0; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-.tab[aria-selected="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tab[aria-selected="true"] { background: var(--pine); color: #fff; border-color: var(--pine); }
 .tag { display: block; font-size: 12px; color: var(--muted); }
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 footer { font-size: 12.5px; color: var(--muted); }
-:root[data-theme=dark] { --bg: #1b1b1a; --panel: #242422; --fg: #ecebe7; --muted: #a3a19b; --line: #3a3936; --grid: #31302d;
-    --acts: #79a3e0; --pay: #5cc39d; --bad: #f07a63; --ok: #6cc28f; --warn: #e0a84a; --ref: #8f8d86; --tip: #2c2c2a; --shadow: 0 6px 24px rgba(0,0,0,.5); }
 [hidden] { display: none !important; }
 @media print {
   body { background: #fff; }
+  .top { background: none; color: var(--fg); padding: 0; } .top .muted { color: var(--muted); } .trees { display: none; }
   .no-print { display: none !important; }
   .card { break-inside: avoid; }
   .reg-panel[hidden] { display: block !important; }
@@ -83,31 +91,38 @@ footer { font-size: 12.5px; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header class="top"><div class="in">
     <h1>Исполнение бюджета департамента 2027</h1>
     <p class="muted">Департамент правового сопровождения проектной и внешнеэкономической деятельности · ЦК «Международное правовое сопровождение» · суммы в рублях</p>
     <p class="lead" id="lead">—</p>
-  </header>
+  </div><svg class="trees" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46L0 44L7 37L5 37L9 28L7 28L11 19L14 28L13 28L17 37L15 37L22 44L22 44L30 37L28 37L32 29L31 29L35 21L39 29L37 29L42 37L40 37L48 44L48 44L55 35L53 35L57 25L56 25L60 15L64 25L62 25L67 35L65 35L72 44L72 44L78 34L76 34L80 23L78 23L81 12L84 23L83 23L87 34L85 34L91 44L91 44L96 35L95 35L98 24L97 24L100 13L103 24L102 24L105 35L104 35L109 44L109 44L115 37L113 37L117 29L116 29L119 20L122 29L121 29L124 37L122 37L128 44L128 44L135 32L133 32L137 19L136 19L140 5L143 19L142 19L146 32L144 32L151 44L151 44L157 36L155 36L159 27L158 27L161 18L164 27L163 27L166 36L165 36L171 44L171 44L178 31L176 31L181 17L179 17L183 3L188 17L186 17L191 31L189 31L196 44L196 44L204 35L202 35L206 25L205 25L209 14L213 25L211 25L216 35L214 35L221 44L221 44L230 38L228 38L233 29L231 29L236 21L241 29L239 29L244 38L242 38L251 44L251 44L259 36L257 36L262 26L260 26L265 16L270 26L268 26L273 36L271 36L279 44L279 44L285 37L284 37L287 28L286 28L289 20L292 28L291 28L295 37L293 37L299 44L299 44L305 32L304 32L308 19L306 19L310 6L313 19L312 19L316 32L314 32L321 44L321 44L327 34L325 34L329 22L327 22L331 10L334 22L333 22L336 34L335 34L341 44L341 44L348 35L346 35L351 25L349 25L354 15L358 25L356 25L361 35L359 35L366 44L366 44L374 37L372 37L376 29L375 29L379 21L383 29L381 29L386 37L384 37L391 44L391 44L397 36L395 36L398 27L397 27L400 18L403 27L402 27L406 36L404 36L410 44L410 44L418 35L415 35L420 24L419 24L423 13L427 24L425 24L430 35L428 35L436 44L436 44L442 34L441 34L445 22L443 22L447 10L450 22L449 22L453 34L451 34L458 44L458 44L465 36L463 36L467 26L466 26L469 16L473 26L472 26L476 36L474 36L481 44L481 44L489 33L487 33L492 21L490 21L495 8L499 21L498 21L503 33L500 33L509 44L509 44L515 34L513 34L517 22L516 22L519 11L522 22L521 22L525 34L523 34L530 44L530 44L537 32L535 32L539 18L538 18L542 4L546 18L544 18L549 32L547 32L554 44L554 44L562 36L560 36L565 26L563 26L567 16L572 26L570 26L575 36L573 36L581 44L581 44L590 37L587 37L593 28L591 28L595 20L600 28L598 28L604 37L601 37L610 44L610 44L617 33L615 33L620 20L618 20L622 7L626 20L624 20L628 33L626 33L633 44L633 44L639 35L638 35L641 23L640 23L643 12L646 23L645 23L649 35L647 35L653 44L653 44L659 33L657 33L661 21L659 21L662 9L665 21L664 21L668 33L666 33L672 44L672 44L680 34L678 34L683 22L681 22L685 11L690 22L688 22L693 34L691 34L699 44L699 44L707 36L705 36L710 26L709 26L713 16L718 26L716 26L721 36L719 36L727 44L727 44L735 34L733 34L738 22L736 22L741 10L745 22L743 22L748 34L746 34L754 44L754 44L761 35L759 35L764 24L762 24L766 13L770 24L769 24L773 35L771 35L779 44L779 44L787 31L785 31L790 17L788 17L793 3L797 17L796 17L801 31L798 31L807 44L807 44L814 33L812 33L816 21L815 21L819 9L822 21L821 21L825 33L823 33L830 44L830 44L836 33L835 33L838 21L837 21L840 8L843 21L842 21L845 33L844 33L849 44L849 44L857 31L855 31L859 17L858 17L862 2L866 17L865 17L869 31L867 31L875 44L875 44L883 36L881 36L886 26L884 26L889 16L893 26L892 26L897 36L894 36L903 44L903 44L910 33L908 33L912 21L910 21L914 9L918 21L916 21L920 33L919 33L925 44L925 44L931 35L929 35L933 24L932 24L935 13L937 24L936 24L940 35L938 35L944 44L944 44L950 37L948 37L952 28L950 28L954 20L957 28L956 28L959 37L958 37L964 44L964 44L969 33L968 33L971 20L970 20L973 7L976 20L975 20L978 33L977 33L982 44L982 44L988 36L987 36L990 27L989 27L992 17L995 27L994 27L998 36L996 36L1002 44L1002 44L1009 32L1007 32L1011 18L1010 18L1013 5L1017 18L1016 18L1020 32L1018 32L1025 44L1025 44L1030 35L1029 35L1032 24L1031 24L1034 13L1037 24L1036 24L1039 35L1038 35L1044 44L1044 44L1051 32L1049 32L1053 18L1052 18L1056 4L1060 18L1058 18L1063 32L1061 32L1068 44L1068 44L1077 32L1074 32L1079 18L1078 18L1082 5L1087 18L1085 18L1090 32L1088 32L1096 44L1096 44L1102 35L1101 35L1105 24L1103 24L1107 14L1110 24L1109 24L1113 35L1111 35L1117 44L1117 44L1124 32L1122 32L1126 18L1125 18L1129 4L1132 18L1131 18L1135 32L1133 32L1140 44L1140 44L1149 37L1146 37L1151 28L1150 28L1154 19L1159 28L1157 28L1163 37L1160 37L1169 44L1169 44L1175 36L1174 36L1177 27L1176 27L1179 17L1182 27L1181 27L1185 36L1183 36L1189 44L1189 44L1196 35L1194 35L1198 23L1196 23L1200 12L1203 23L1202 23L1206 35L1204 35L1210 44L1200 46Z" fill="#2d6a4f"/><path d="M0 46L0 44L6 40L4 40L8 34L7 34L10 28L13 34L12 34L16 40L14 40L20 44L20 44L24 39L23 39L26 32L25 32L27 25L29 32L28 32L31 39L30 39L34 44L34 44L39 38L38 38L41 31L40 31L43 23L46 31L45 31L48 38L46 38L52 44L52 44L59 37L57 37L61 29L60 29L63 21L67 29L66 29L70 37L68 37L75 44L75 44L81 38L79 38L83 30L82 30L85 22L88 30L87 30L90 38L89 38L94 44L94 44L101 41L99 41L103 36L101 36L105 31L108 36L107 36L111 41L109 41L115 44L115 44L122 37L120 37L124 28L123 28L127 20L130 28L129 28L133 37L131 37L138 44L138 44L145 37L143 37L147 28L146 28L149 19L153 28L152 28L156 37L154 37L161 44L161 44L166 39L165 39L168 32L167 32L170 26L173 32L172 32L175 39L173 39L179 44L179 44L183 38L182 38L185 30L184 30L186 22L189 30L188 30L190 38L189 38L194 44L194 44L198 41L197 41L200 36L199 36L201 31L203 36L203 36L205 41L204 41L208 44L208 44L213 40L212 40L215 35L214 35L216 29L219 35L218 35L221 40L220 40L224 44L224 44L230 41L228 41L231 36L230 36L233 31L236 36L235 36L238 41L237 41L242 44L242 44L246 40L245 40L247 35L247 35L249 30L251 35L250 35L253 40L252 40L256 44L256 44L260 39L259 39L262 33L261 33L263 26L266 33L265 33L268 39L266 39L271 44L271 44L275 36L274 36L277 27L276 27L278 18L280 27L279 27L282 36L281 36L285 44L285 44L291 40L290 40L293 35L292 35L295 30L298 35L297 35L301 40L299 40L305 44L305 44L310 39L309 39L312 33L311 33L314 26L316 33L315 33L318 39L317 39L322 44L322 44L327 41L326 41L329 35L328 35L331 30L333 35L332 35L336 41L334 41L339 44L339 44L346 36L344 36L348 26L347 26L351 16L354 26L353 26L357 36L355 36L362 44L362 44L368 39L366 39L369 31L368 31L371 24L374 31L373 31L377 39L375 39L381 44L381 44L385 41L384 41L387 36L386 36L388 30L390 36L390 36L392 41L391 41L395 44L395 44L401 40L399 40L402 34L401 34L404 28L407 34L406 34L409 40L408 40L413 44L413 44L420 40L418 40L422 35L420 35L424 29L428 35L426 35L430 40L428 40L435 44L435 44L439 36L438 36L441 26L440 26L442 17L445 26L444 26L446 36L445 36L449 44L449 44L455 40L454 40L457 35L456 35L459 30L462 35L461 35L464 40L463 40L469 44L469 44L475 41L473 41L476 36L475 36L478 32L482 36L480 36L484 41L482 41L488 44L488 44L494 36L492 36L496 26L495 26L498 16L501 26L500 26L503 36L502 36L507 44L507 44L514 37L512 37L516 29L515 29L519 21L522 29L521 29L525 37L523 37L530 44L530 44L535 39L534 39L537 33L536 33L538 26L541 33L540 33L543 39L542 39L547 44L547 44L551 37L550 37L553 28L552 28L554 20L557 28L556 28L559 37L558 37L562 44L562 44L568 37L567 37L570 28L569 28L572 20L575 28L574 28L577 37L576 37L582 44L582 44L587 40L585 40L589 34L588 34L590 28L593 34L592 34L595 40L594 40L599 44L599 44L606 36L604 36L608 26L606 26L610 16L614 26L612 26L616 36L614 36L621 44L621 44L628 37L626 37L630 28L629 28L632 19L636 28L635 28L639 37L637 37L644 44L644 44L650 37L648 37L652 29L651 29L655 20L658 29L657 29L661 37L659 37L666 44L666 44L671 38L669 38L672 31L671 31L674 24L677 31L676 31L678 38L677 38L682 44L682 44L687 41L686 41L689 36L688 36L691 32L694 36L693 36L696 41L694 41L700 44L700 44L704 40L703 40L705 34L704 34L707 28L709 34L708 34L711 40L710 40L714 44L714 44L719 37L718 37L721 29L720 29L722 21L725 29L724 29L727 37L725 37L730 44L730 44L738 39L736 39L740 32L738 32L742 25L746 32L745 32L749 39L747 39L754 44L754 44L761 36L759 36L763 26L762 26L766 16L769 26L768 26L772 36L770 36L777 44L777 44L784 39L783 39L787 33L785 33L789 26L793 33L792 33L796 39L794 39L801 44L801 44L806 40L805 40L807 34L806 34L809 28L812 34L811 34L814 40L812 40L817 44L817 44L822 40L821 40L824 34L823 34L825 29L828 34L827 34L830 40L828 40L833 44L833 44L839 36L838 36L841 27L840 27L843 18L846 27L845 27L849 36L847 36L853 44L853 44L860 39L858 39L862 31L861 31L865 24L868 31L867 31L871 39L869 39L876 44L876 44L882 37L880 37L884 28L883 28L886 19L889 28L888 28L892 37L890 37L896 44L896 44L901 38L900 38L902 30L901 30L904 21L906 30L905 30L908 38L907 38L911 44L911 44L918 37L916 37L920 28L919 28L923 19L926 28L925 28L929 37L927 37L934 44L934 44L941 39L939 39L943 31L942 31L945 24L948 31L947 31L951 39L949 39L956 44L956 44L960 37L959 37L962 28L961 28L964 19L966 28L965 28L968 37L967 37L972 44L972 44L977 37L975 37L978 28L977 28L980 19L983 28L982 28L985 37L984 37L989 44L989 44L996 39L994 39L998 32L997 32L1001 26L1005 32L1003 32L1007 39L1005 39L1013 44L1013 44L1018 36L1017 36L1020 26L1019 26L1022 17L1024 26L1023 26L1027 36L1025 36L1031 44L1031 44L1037 40L1035 40L1039 35L1038 35L1041 29L1045 35L1043 35L1047 40L1045 40L1052 44L1052 44L1056 40L1055 40L1058 35L1057 35L1059 30L1062 35L1061 35L1064 40L1063 40L1067 44L1067 44L1074 37L1072 37L1076 28L1075 28L1079 19L1082 28L1081 28L1085 37L1083 37L1090 44L1090 44L1095 37L1094 37L1096 28L1095 28L1098 19L1100 28L1099 28L1102 37L1101 37L1106 44L1106 44L1113 38L1111 38L1115 30L1114 30L1118 21L1121 30L1120 30L1124 38L1122 38L1129 44L1129 44L1135 38L1133 38L1136 31L1135 31L1138 23L1141 31L1140 31L1143 38L1142 38L1147 44L1147 44L1152 41L1150 41L1153 36L1152 36L1155 32L1157 36L1156 36L1159 41L1158 41L1162 44L1162 44L1169 38L1167 38L1172 30L1170 30L1174 22L1178 30L1176 30L1181 38L1179 38L1186 44L1186 44L1192 36L1190 36L1194 27L1192 27L1196 17L1199 27L1197 27L1201 36L1199 36L1205 44L1200 46Z" fill="#84a98c"/><path d="M0 46L0 44L4 41L3 41L5 36L5 36L7 31L9 36L8 36L11 41L9 41L13 44L13 44L18 43L17 43L20 41L19 41L22 38L24 41L23 41L26 43L25 43L30 44L30 44L34 43L33 43L35 40L34 40L36 37L38 40L37 40L39 43L38 43L42 44L42 44L46 42L45 42L47 38L46 38L48 34L50 38L49 38L51 42L50 42L54 44L54 44L58 43L57 43L59 39L58 39L60 36L62 39L61 39L63 43L62 43L66 44L66 44L69 41L69 41L71 36L70 36L72 31L73 36L73 36L75 41L74 41L77 44L77 44L81 42L80 42L82 39L82 39L84 35L86 39L85 39L87 42L86 42L90 44L90 44L94 41L93 41L96 36L95 36L97 31L100 36L99 36L101 41L100 41L105 44L105 44L109 41L108 41L110 36L109 36L111 31L113 36L113 36L115 41L114 41L118 44L118 44L122 42L121 42L124 38L123 38L125 35L127 38L126 38L129 42L128 42L132 44L132 44L136 44L135 44L138 42L137 42L139 40L141 42L141 42L143 44L142 44L146 44L146 44L150 43L149 43L152 41L151 41L153 38L155 41L154 41L157 43L156 43L160 44L160 44L163 41L162 41L164 37L163 37L165 32L166 37L166 37L168 41L167 41L170 44L170 44L173 42L172 42L174 39L174 39L175 35L177 39L177 39L179 42L178 42L181 44L181 44L186 42L185 42L187 38L187 38L189 34L192 38L191 38L193 42L192 42L197 44L197 44L201 42L200 42L202 39L201 39L203 35L205 39L205 39L207 42L206 42L210 44L210 44L214 41L213 41L215 37L214 37L217 32L219 37L218 37L221 41L220 41L224 44L224 44L227 42L226 42L228 38L228 38L229 34L231 38L230 38L232 42L232 42L235 44L235 44L238 43L237 43L240 40L239 40L241 37L243 40L242 40L244 43L243 43L247 44L247 44L252 42L250 42L253 39L252 39L255 35L258 39L257 39L259 42L258 42L263 44L263 44L267 41L266 41L269 37L268 37L270 32L273 37L272 37L274 41L273 41L277 44L277 44L283 42L281 42L284 39L283 39L286 36L289 39L288 39L291 42L290 42L295 44L295 44L299 42L298 42L301 39L300 39L302 35L305 39L304 39L306 42L305 42L310 44L310 44L314 42L313 42L315 37L314 37L317 33L319 37L318 37L321 42L320 42L324 44L324 44L328 42L327 42L329 38L328 38L331 35L333 38L332 38L334 42L333 42L337 44L337 44L342 41L340 41L343 36L342 36L344 31L347 36L346 36L348 41L347 41L351 44L351 44L356 41L355 41L357 36L357 36L359 31L362 36L361 36L363 41L362 41L367 44L367 44L372 43L371 43L374 40L373 40L376 37L378 40L377 40L381 43L379 43L384 44L384 44L389 41L388 41L390 36L389 36L392 31L394 36L393 36L396 41L395 41L399 44L399 44L404 43L403 43L406 41L405 41L407 39L410 41L409 41L412 43L411 43L416 44L416 44L419 42L418 42L420 39L419 39L421 36L423 39L422 39L424 42L423 42L427 44L427 44L430 43L429 43L431 40L430 40L432 38L434 40L433 40L435 43L434 43L437 44L437 44L440 42L439 42L441 37L441 37L442 33L444 37L443 37L445 42L445 42L448 44L448 44L453 41L451 41L454 36L453 36L456 31L458 36L457 36L460 41L459 41L464 44L464 44L467 42L466 42L468 37L468 37L470 33L471 37L471 37L473 42L472 42L475 44L475 44L480 43L479 43L481 41L480 41L483 39L485 41L484 41L487 43L486 43L490 44L490 44L496 41L494 41L497 35L496 35L499 30L502 35L501 35L504 41L502 41L508 44L508 44L511 41L510 41L512 36L512 36L513 30L515 36L515 36L517 41L516 41L519 44L519 44L523 42L522 42L525 39L524 39L526 35L528 39L527 39L530 42L529 42L532 44L532 44L538 41L536 41L540 36L539 36L541 32L544 36L543 36L546 41L545 41L550 44L550 44L554 42L553 42L555 39L554 39L556 36L558 39L557 39L559 42L558 42L562 44L562 44L566 43L565 43L567 40L567 40L569 37L571 40L570 40L573 43L572 43L576 44L576 44L579 43L578 43L580 40L580 40L582 37L583 40L583 40L585 43L584 43L587 44L587 44L592 44L591 44L594 42L593 42L595 40L598 42L597 42L600 44L598 44L603 44L603 44L608 42L606 42L609 39L608 39L610 36L613 39L612 39L614 42L613 42L618 44L618 44L621 43L620 43L622 40L621 40L623 37L624 40L624 40L626 43L625 43L628 44L628 44L632 42L631 42L634 39L633 39L635 35L638 39L637 39L639 42L638 42L643 44L643 44L646 41L645 41L647 35L646 35L648 30L650 35L649 35L651 41L650 41L653 44L653 44L658 41L657 41L660 35L659 35L661 30L664 35L663 35L666 41L665 41L670 44L670 44L673 43L672 43L674 40L673 40L675 37L677 40L676 40L678 43L677 43L680 44L680 44L684 41L683 41L685 37L684 37L686 32L687 37L687 37L688 41L688 41L691 44L691 44L694 44L693 44L696 41L695 41L697 39L699 41L698 41L700 44L699 44L703 44L703 44L707 41L706 41L708 36L707 36L710 31L712 36L711 36L713 41L712 41L716 44L716 44L721 43L720 43L723 40L722 40L725 37L727 40L726 40L729 43L728 43L733 44L733 44L736 41L735 41L737 36L737 36L738 31L740 36L740 36L742 41L741 41L744 44L744 44L748 42L747 42L750 37L749 37L751 33L754 37L753 37L755 42L754 42L759 44L759 44L762 44L761 44L763 42L762 42L764 39L766 42L765 42L767 44L766 44L769 44L769 44L774 43L773 43L775 39L775 39L777 36L780 39L779 39L781 43L780 43L785 44L785 44L788 41L787 41L789 36L788 36L790 31L792 36L791 36L793 41L792 41L795 44L795 44L800 41L799 41L801 37L801 37L803 32L805 37L804 37L807 41L806 41L810 44L810 44L814 41L813 41L815 36L814 36L816 31L817 36L817 36L819 41L818 41L821 44L821 44L824 41L823 41L825 36L825 36L826 31L828 36L827 36L829 41L828 41L832 44L832 44L836 43L835 43L837 40L836 40L838 37L841 40L840 40L842 43L841 43L845 44L845 44L850 41L848 41L851 36L850 36L852 31L855 36L854 36L857 41L855 41L860 44L860 44L863 44L862 44L865 41L864 41L866 39L868 41L867 41L869 44L868 44L872 44L872 44L876 43L875 43L878 40L877 40L879 38L881 40L880 40L883 43L882 43L886 44L886 44L889 43L888 43L890 41L890 41L892 38L893 41L893 41L895 43L894 43L897 44L897 44L900 43L899 43L901 41L900 41L902 38L904 41L903 41L905 43L904 43L907 44L907 44L911 43L910 43L912 40L912 40L914 37L916 40L915 40L917 43L916 43L920 44L920 44L925 43L923 43L926 40L925 40L928 37L930 40L929 40L932 43L931 43L936 44L936 44L940 43L939 43L942 41L941 41L943 38L945 41L944 41L947 43L946 43L950 44L950 44L954 44L953 44L955 42L954 42L956 40L958 42L958 42L960 44L959 44L963 44L963 44L966 44L965 44L967 42L967 42L969 40L971 42L970 42L972 44L971 44L975 44L975 44L979 42L978 42L981 38L980 38L983 34L985 38L984 38L987 42L986 42L991 44L991 44L994 42L993 42L995 39L994 39L996 35L998 39L997 39L1000 42L999 42L1002 44L1002 44L1007 44L1006 44L1009 41L1008 41L1011 39L1014 41L1013 41L1016 44L1014 44L1020 44L1020 44L1025 42L1023 42L1026 39L1025 39L1028 36L1030 39L1029 39L1032 42L1031 42L1036 44L1036 44L1040 41L1039 41L1042 36L1041 36L1043 32L1045 36L1044 36L1047 41L1046 41L1050 44L1050 44L1054 42L1053 42L1055 39L1055 39L1057 35L1059 39L1058 39L1060 42L1059 42L1063 44L1063 44L1068 41L1067 41L1069 35L1068 35L1071 30L1073 35L1073 35L1075 41L1074 41L1079 44L1079 44L1083 41L1082 41L1084 36L1083 36L1085 32L1087 36L1086 36L1089 41L1088 41L1091 44L1091 44L1096 42L1095 42L1098 38L1097 38L1099 34L1102 38L1101 38L1104 42L1102 42L1107 44L1107 44L1111 43L1110 43L1112 40L1112 40L1114 37L1116 40L1115 40L1117 43L1116 43L1120 44L1120 44L1123 44L1123 44L1125 41L1124 41L1126 39L1127 41L1127 41L1128 44L1128 44L1131 44L1131 44L1134 41L1133 41L1135 37L1134 37L1136 33L1138 37L1137 37L1139 41L1138 41L1141 44L1141 44L1145 43L1144 43L1146 41L1145 41L1147 38L1149 41L1149 41L1151 43L1150 43L1153 44L1153 44L1157 41L1156 41L1158 36L1157 36L1159 32L1160 36L1160 36L1162 41L1161 41L1164 44L1164 44L1169 42L1168 42L1171 37L1170 37L1173 33L1175 37L1174 37L1177 42L1176 42L1181 44L1181 44L1185 43L1184 43L1186 40L1185 40L1187 38L1189 40L1188 40L1191 43L1190 43L1193 44L1193 44L1197 42L1196 42L1198 39L1197 39L1199 35L1201 39L1201 39L1203 42L1202 42L1206 44L1200 46Z" fill="#f4f7f1"/></svg></header>
+<div class="wrap">
 
   <section class="drop no-print" id="drop">
-    <button class="btn btn-primary" id="pick" type="button">Открыть реестр (.xlsx) у себя</button>
-    <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-    <button class="btn" id="back-shared" type="button" hidden>Вернуться к общим данным</button>
-    <span class="file-info" id="fileinfo">Файл не загружен — показан утверждённый бюджет без актов и платежей. Откройте реестр заявок (.xlsx) или перетащите его сюда.</span>
+    <button class="btn btn-primary" id="pick" type="button">Открыть реестр (.xlsx)</button>
+    <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
+    <span class="file-info" id="fileinfo">Файл не загружен — показан утверждённый бюджет без актов и платежей. Откройте реестр (.xlsx) или перетащите его сюда. Если акты и платежи в разных файлах, выберите их вместе.</span>
   </section>
 
   <section class="bar-top no-print">
     <label class="field">Дата расчёта <input type="date" id="asof" min="2026-01-01" max="2028-12-31"></label>
     <button class="btn" id="today" type="button">Сегодня</button>
-    <label class="field">Организация, если её нет в реестре
-      <select id="deforg"></select>
-    </label>
-    <button class="btn" id="csv" type="button">Копировать сводку для Excel</button>
+    <button class="btn btn-primary" id="xlsx" type="button">Excel</button>
     <button class="btn" id="print" type="button">Печать / PDF</button>
+    <span class="file-info" id="xlsx-msg" role="status"></span>
     <span class="muted">Акты и платежи — нарастающим итогом по дату расчёта включительно.</span>
   </section>
 
+  <section class="bar-top card no-print" id="settings">
+    <label class="field">Организация, если её нет в реестре
+      <select id="deforg"></select>
+    </label>
+    <label class="field">Курс USD, ₽
+      <input type="text" inputmode="decimal" id="usd" style="width:120px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
+    </label>
+    <button class="btn" id="usd-cbr" type="button">Курс ЦБ на вчера</button>
+    <span class="muted" id="usd-src">—</span>
+  </section>
 
   <section class="card warns" id="warns" hidden>
     <h2>Проверьте файл</h2>
@@ -130,7 +145,8 @@ footer { font-size: 12.5px; color: var(--muted); }
         <tbody id="sumrows"></tbody>
       </table>
     </div>
-    <p class="muted">Платежи — заявки со статусом платежа «Проведен» по дате платежа. Акты — документы из столбца «Основание» по дате акта; один и тот же акт в нескольких строках считается один раз. «Заявки в работе» — ещё не оплаченные заявки, в платежи и остатки не входят. Все суммы — в рублях. ИТОГО — по статьям бюджета; записи без однозначной статьи показаны отдельно.</p>
+    <p class="muted">Платежи — строки со статусом «Проведен», «Оплачен», «Исполнен» и подобными, по дате платежа. Акты — документы из столбца «Основание» по дате акта; один и тот же акт в нескольких строках считается один раз. «Заявки в работе» — ещё не оплаченные заявки, в платежи и остатки не входят. Валютные суммы пересчитаны в рубли по курсу, указанному выше. ИТОГО — по статьям бюджета; записи без однозначной статьи показаны отдельно.</p>
+    <div class="card recon" id="recon" hidden></div>
   </section>
 
   <section class="card warns" id="unassigned" hidden>
@@ -163,61 +179,25 @@ footer { font-size: 12.5px; color: var(--muted); }
     <div class="reg-panel" data-panel="acts">
       <p class="muted" id="cnt-acts"></p>
       <div class="tablewrap card" style="padding:0"><table>
-        <thead><tr><th>Стр.</th><th>Дата акта</th><th>Статья</th><th>Контрагент</th><th>Акт</th><th class="r">Сумма, ₽</th><th>Примечание</th></tr></thead>
+        <thead><tr><th>Стр.</th><th>Дата акта</th><th>Статья</th><th>Контрагент</th><th>Акт</th><th class="r">Сумма</th><th class="r">В рублях</th><th>Примечание</th></tr></thead>
         <tbody id="reg-acts"></tbody>
       </table></div>
     </div>
     <div class="reg-panel" data-panel="payments" hidden>
       <p class="muted" id="cnt-payments"></p>
       <div class="tablewrap card" style="padding:0"><table>
-        <thead><tr><th>Стр.</th><th>Дата платежа</th><th>Статья</th><th>Контрагент</th><th>Заявка</th><th class="r">Сумма, ₽</th><th>Статус платежа</th><th>Основание</th></tr></thead>
+        <thead><tr><th>Стр.</th><th>Дата платежа</th><th>Статья</th><th>Контрагент</th><th>Заявка</th><th class="r">Сумма</th><th class="r">В рублях</th><th>Статус платежа</th><th>Основание</th></tr></thead>
         <tbody id="reg-payments"></tbody>
       </table></div>
     </div>
   </section>
 
-  <section class="card no-print" id="admin" hidden>
-    <h2>Обновление данных для всех</h2>
-    <ol class="muted" style="margin:0 0 12px;padding-left:18px">
-      <li>Откройте свежий реестр кнопкой «Открыть реестр (.xlsx) у себя» вверху и проверьте цифры.</li>
-      <li>Нажмите «Опубликовать для всех». Через 1–10 минут все, кто открывает ссылку, увидят эти данные.</li>
-    </ol>
-    <div class="bar-top">
-      <label class="field">Репозиторий (владелец/имя)
-        <input type="text" id="gh-repo" placeholder="login/budget-2027" style="width:220px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
-      </label>
-      <label class="field">Ветка
-        <input type="text" id="gh-branch" value="main" style="width:90px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
-      </label>
-      <label class="field">Ключ доступа GitHub (токен)
-        <input type="password" id="gh-token" autocomplete="off" placeholder="github_pat_…" style="width:260px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)">
-      </label>
-      <button class="btn" id="gh-save" type="button">Сохранить и проверить</button>
-      <button class="btn" id="gh-forget" type="button">Забыть ключ</button>
-    </div>
-    <p class="muted" id="gh-status" style="margin:10px 0">Ключ не задан.</p>
-    <button class="btn btn-primary" id="gh-publish" type="button" disabled>Опубликовать для всех</button>
-    <p class="muted" id="gh-pubstatus" style="margin:10px 0 0"></p>
-    <details style="margin-top:12px">
-      <summary>Как получить ключ доступа</summary>
-      <ol style="font-size:13px;padding-left:18px">
-        <li>На github.com: фото профиля справа вверху → Settings → внизу слева Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
-        <li>Token name — например, «Бюджет 2027»; Expiration — срок действия (например, 1 год).</li>
-        <li>Repository access → <b>Only select repositories</b> → выберите репозиторий с дашбордом.</li>
-        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Остальное не трогайте.</li>
-        <li>Generate token → скопируйте ключ (он показывается один раз) и вставьте в поле выше.</li>
-      </ol>
-      <p style="font-size:13px">Ключ хранится только в этом браузере на этом компьютере и отправляется только на api.github.com. Не пересылайте его и не вводите на других сайтах. Коллегам ключ не нужен — они только смотрят.</p>
-    </details>
-  </section>
-
   <footer>
     <details>
       <summary>Как считается</summary>
-      <p>Бюджет — утверждённый СД2027 из «Департамент_СД27-28_ver.3.xlsx»: 55 706 180 ₽ по пяти статьям (или лист «Бюджет», если он есть в файле). Реестр — лист со столбцами «Строка бюджета», «Сумма», «Валюта», «Дата платежа», «Основание», «Статус платежа»; столбцы находятся по заголовкам, порядок не важен. Статья определяется по строке бюджета и организации (столбец «Организация» или организация по умолчанию). «Бюджет − акты» — сколько ещё не закрыто подписанными актами; «бюджет − платежи» — сколько ещё не оплачено.</p>
-      <p>Общие данные — файл data.json рядом со страницей; его публикует ответственный кнопкой «Опубликовать для всех». Внимание: репозиторий публичный, поэтому опубликованный реестр может прочитать любой, у кого есть ссылка. Excel, открытый кнопкой «у себя», читается прямо в браузере и никуда не отправляется, пока его не опубликовали.</p>
+      <p>Бюджет — утверждённый СД2027 из «Департамент_СД27-28_ver.3.xlsx»: 55 706 180 ₽ по пяти статьям (или лист «Бюджет», если он есть в файле). Реестр — лист со столбцами «Строка бюджета», «Сумма», «Валюта», «Дата платежа», «Основание», «Статус платежа»; столбцы находятся по заголовкам, порядок не важен. Читаются все листы книги и все выбранные вместе файлы; строка, повторённая на другом листе или в другом файле, считается один раз. Статья определяется по строке бюджета и организации (столбец «Организация» или организация по умолчанию). «Бюджет − акты» — сколько ещё не закрыто подписанными актами; «бюджет − платежи» — сколько ещё не оплачено. Курс USD — курс ЦБ РФ на вчерашний день (зеркало cbr-xml-daily.ru) или введённый вручную; если курс ЦБ не получен, берётся бюджетный курс 85 ₽/$. Курсы остальных валют — тоже ЦБ РФ.</p>
+      <p>Страница работает без интернета и никуда не отправляет данные: файл читается прямо в браузере. Последний загруженный файл запоминается в этом браузере на этом компьютере.</p>
     </details>
-    <p><a href="#admin" id="admin-link" style="color:var(--muted)">Обновление данных (для ответственного)</a></p>
   </footer>
 </div>
 
@@ -289,8 +269,12 @@ footer { font-size: 12.5px; color: var(--muted); }
   const texts = (xml) => { let out = ''; const re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>|<t(?:\s[^>]*)?\/>/g; let m; while ((m = re.exec(xml))) out += m[1] ? unesc(m[1]) : ''; return out; };
   const colIndex = (ref) => { const L = /^[A-Z]+/.exec(ref)[0]; let n = 0; for (const ch of L) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
 
+  /* Некоторые программы выгружают XML с префиксами (<x:row>) — убираем их. */
+  const noNs = (x) => x && x.replace(/<(\/?)[A-Za-z_][\w.-]*:(?=[A-Za-z])/g, '<$1');
+
   async function readXlsx(buf) {
-    const z = await unzip(buf);
+    const z0 = await unzip(buf);
+    const z = { text: async (n) => noNs(await z0.text(n)) };
     const wbXml = await z.text('xl/workbook.xml');
     if (!wbXml) throw new Error('В файле нет книги Excel (xl/workbook.xml).');
     const date1904 = /date1904="(1|true)"/.test(wbXml);
@@ -311,26 +295,31 @@ footer { font-size: 12.5px; color: var(--muted); }
       const xml = await z.text(target);
       if (!xml) continue;
       const rows = [];
+      let lastRow = 0;
       const rowRe = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g;
       let rm;
       while ((rm = rowRe.exec(xml))) {
-        const rnum = parseInt(attr(rm[1], 'r'), 10);
+        const rnum = parseInt(attr(rm[1], 'r'), 10) || lastRow + 1;
+        lastRow = rnum;
+        let lastCol = -1;
         const cells = [];
         const body = rm[2] || '';
         const cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
         let cm;
         while ((cm = cRe.exec(body))) {
           const a = cm[1], inner = cm[2] || '';
-          const ref = attr(a, 'r'); if (!ref) continue;
+          const ref = attr(a, 'r');
+          const ci = ref ? colIndex(ref) : lastCol + 1;
+          lastCol = ci;
           const t = attr(a, 't');
-          const vm = /<v>([\s\S]*?)<\/v>/.exec(inner);
+          const vm = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(inner);
           let v = null;
           if (t === 's') v = vm ? shared[parseInt(vm[1], 10)] ?? '' : null;
           else if (t === 'inlineStr') v = texts(inner);
           else if (t === 'str' || t === 'e') v = vm ? unesc(vm[1]) : null;
           else if (t === 'b') v = vm ? vm[1] === '1' : null;
           else if (vm) { const n = Number(vm[1]); v = Number.isFinite(n) ? n : unesc(vm[1]); }
-          if (v !== null && v !== '') cells[colIndex(ref)] = v;
+          if (v !== null && v !== '') cells[ci] = v;
         }
         if (cells.length) rows.push({ r: rnum, cells });
       }
@@ -339,8 +328,6 @@ footer { font-size: 12.5px; color: var(--muted); }
     return { sheets, date1904 };
   }
 
-  function isRub(c) { return !c || /^(rub|rur|руб|₽|р\.?)$/i.test(String(c).trim()); }
-
   /* ---------- Значения ---------- */
   const pad = (n) => String(n).padStart(2, '0');
   function toISODate(v, date1904) {
@@ -348,20 +335,26 @@ footer { font-size: 12.5px; color: var(--muted); }
     if (typeof v === 'number') {
       if (v < 1 || v > 200000) return '';
       const base = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
-      const d = new Date(base + Math.round(v) * 86400000);
+      const d = new Date(base + Math.floor(v + 1e-6) * 86400000);
       return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
     }
     const s = String(v).trim();
+    const dmy = (a, b, y) => (+b > 12 && +a <= 12 ? y + '-' + pad(a) + '-' + pad(b) : y + '-' + pad(b) + '-' + pad(a));
     let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]);
-    m = /^(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(s); if (m) return m[3] + '-' + pad(m[2]) + '-' + pad(m[1]);
-    m = /^(\d{1,2})[./](\d{1,2})[./](\d{2})$/.exec(s); if (m) return '20' + m[3] + '-' + pad(m[2]) + '-' + pad(m[1]);
+    m = /^(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(s); if (m) return dmy(m[1], m[2], m[3]);
+    m = /^(\d{1,2})[./](\d{1,2})[./](\d{2})(?!\d)/.exec(s); if (m) return dmy(m[1], m[2], '20' + m[3]);
     return '';
   }
   function toNum(v) {
     if (typeof v === 'number') return v;
     if (v == null) return NaN;
-    const s = String(v).replace(/[\s  ₽]|руб\.?/gi, '').replace(',', '.');
-    if (!s) return NaN;
+    let s = String(v).toLowerCase().replace(/руб(лей|ля|ль)?\.?|rub|usd|eur|cny|р\.?$|[\s\u00a0\u202f₽$€¥]/g, '').replace(/^−/, '-');
+    if (!/^-?[\d.,]+$/.test(s)) return NaN;
+    const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+    if (c >= 0 && d >= 0) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    else if ((s.match(/,/g) || []).length > 1) s = s.replace(/,/g, '');
+    else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, '');
+    else s = s.replace(',', '.');
     const n = Number(s);
     return Number.isFinite(n) ? n : NaN;
   }
@@ -387,35 +380,69 @@ footer { font-size: 12.5px; color: var(--muted); }
     return hits.length === 1 ? hits[0].id : '?';
   }
 
+  /* Валюта: код, символ или название словами. */
+  function curCode(v) {
+    const t = String(v ?? '').trim().toLowerCase();
+    if (!t || /^(rub|rur|643|810|₽|р\.?)$|руб/.test(t)) return 'RUB';
+    if (/hkd|гонконг|^344$/.test(t)) return 'HKD';
+    if (/sgd|сингап|^702$/.test(t)) return 'SGD';
+    if (/usd|долл|^840$|^\$$/.test(t)) return 'USD';
+    if (/eur|евро|^978$|€/.test(t)) return 'EUR';
+    if (/cny|rmb|юан|^156$|¥/.test(t)) return 'CNY';
+    return t.toUpperCase();
+  }
+  /* Статус платежа: «Проведен», «Оплачено», «Исполнен» — да; «Не проведен», «На исполнении» — нет. */
+  const DONE = /(провед[её]н|оплачен|исполнен|выполнен|списан|перечислен)(а|о|ы)?(?![а-яё])/i;
+  const isPaid = (t) => DONE.test(t) && !/(^|[^а-яё])не\s*(был[ао]?\s+)?(провед|оплач|исполн|выполн|списан|перечисл)/i.test(t);
+  const ACT = /(^|[^а-яё])акт(а|у|ом|ы|ов|ам)?(?![а-яё])/i;
+
   const normH = (v) => String(v ?? '').toLowerCase().replace(/ё/g, 'е').replace(/["«»]/g, '').replace(/\s+/g, ' ').trim();
   const normK = (v) => String(v ?? '').toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-я]+/g, '');
   const HEAD = [
     ['line', /строка бюджета|статья бюджета|^статья/],
-    ['org', /организац|юр\.? ?лицо|компани/],
+    ['org', /^(?!.*(получател|контрагент|поставщик)).*(организац|юр\.? ?лицо|компани|плательщик)/],
     ['reqDate', /дата заявки/],
     ['reqNo', /номер заявки|№ заявки$/],
     ['counterparty', /контрагент|получател|поставщик/],
     ['order', /заказ/],
     ['amount', /^сумма/],
     ['currency', /валют/],
-    ['payDate', /дата (платежа|оплаты)/],
+    ['payDate', /дата (платеж|оплат|списан|проведен|исполнен|операци)/],
     ['basis', /основани/],
+    ['purpose', /назначени/],
     ['reqStatus', /статус заявки/],
-    ['payStatus', /статус (платежа|оплаты)/],
+    ['payStatus', /(статус|состояние) (платеж|оплат|п\/п)/],
   ];
-  function findRegister(sheets) {
+  function mapHead(hs, loosePay) {
+    const map = {};
+    /* Плановую дату берём, только если фактической нет. */
+    for (const plan of [false, true]) hs.forEach((h, i) => {
+      if (!h || /план/.test(h) !== plan) return;
+      const hit = HEAD.find(([k, re]) => map[k] === undefined && re.test(h));
+      if (hit) map[hit[0]] = i;
+    });
+    if (map.payDate === undefined && loosePay) { const i = hs.findIndex((h) => /^дата/.test(h || '') && !/заявк|договор|акт|сч[её]т/.test(h)); if (i >= 0) map.payDate = i; }
+    if (map.reqNo === undefined && loosePay) { const i = hs.findIndex((h) => /^(номер|№)/.test(h || '') && !/№ ?п\/?п/.test(h)); if (i >= 0) map.reqNo = i; }
+    return map;
+  }
+  /* Все листы книги, похожие на реестр: полный реестр заявок, выгрузка платежей или листы-шаблоны «Акты»/«Платежи». */
+  function findRegisters(sheets) {
+    const out = [];
     for (const name of Object.keys(sheets)) {
-      const rows = sheets[name];
-      for (const row of rows.slice(0, 15)) {
-        const hs = row.cells.map(normH);
-        if (hs.some((h) => /строка бюджета|статья бюджета/.test(h)) && hs.some((h) => /^сумма/.test(h))) {
-          const map = {};
-          hs.forEach((h, i) => { if (!h) return; const hit = HEAD.find(([k, re]) => map[k] === undefined && re.test(h)); if (hit) map[hit[0]] = i; });
-          return { name, headerRow: row.r, map, rows: rows.filter((r) => r.r > row.r) };
-        }
+      const low = name.trim().toLowerCase();
+      if (low.startsWith('бюджет')) continue;
+      const rows = sheets[name], isPay = /^(плат|оплат)/.test(low), isAct = /^акт/.test(low);
+      for (const row of rows.slice(0, 40)) {
+        const hs = Array.from(row.cells, normH);
+        if (!hs.some((h) => /^сумма/.test(h))) continue;
+        const body = rows.filter((r) => r.r > row.r);
+        if (hs.some((h) => /строка бюджета|статья бюджета/.test(h))) { out.push({ name, kind: 'register', map: mapHead(hs, isPay), rows: body }); break; }
+        if ((isPay || isAct) && /^дата/.test(hs[0] || '') && /^стат/.test(hs[1] || '') && /^сумма/.test(hs[4] || '')) { out.push({ name, kind: isAct ? 'acts' : 'payments', rows: body }); break; }
+        const map = mapHead(hs, isPay);
+        if (!isAct && (map.payDate !== undefined || map.payStatus !== undefined)) { out.push({ name, kind: 'register', map, rows: body }); break; }
       }
     }
-    return null;
+    return out;
   }
 
   function lineByService(budget, service, org, defaultOrg) {
@@ -439,40 +466,47 @@ footer { font-size: 12.5px; color: var(--muted); }
     return { line: '?', why: '«' + t + '» есть у ' + cand.length + ' организаций — не указана организация' };
   }
 
-  function readRegister(reg, budget, date1904, opts, warnings) {
+  function readRegister(reg, budget, date1904, opts, warnings, seen, where) {
     const m = reg.map, get = (r, k) => (m[k] === undefined ? undefined : r.cells[m[k]]);
     if (m.amount === undefined) { warnings.push('В реестре не найден столбец «Сумма».'); return { acts: [], payments: [] }; }
-    const acts = [], payments = [], seen = new Map();
+    const acts = [], payments = [];
+    /* Столбец статуса, в котором нет ни одного значения, не используем. */
+    const hasStatus = m.payStatus !== undefined && reg.rows.some((r) => String(get(r, 'payStatus') ?? '').trim());
     reg.rows.forEach((r) => {
       if (!r.cells.some((v) => v !== undefined && v !== null && String(v).trim() !== '')) return;
+      if (r.cells.some((v) => /^\s*(итого|всего)/i.test(String(v ?? '')))) return;
       const amount = toNum(get(r, 'amount'));
-      if (!Number.isFinite(amount)) { warnings.push('Реестр, строка ' + r.r + ': нет суммы или сумма не число — строка не учтена.'); return; }
-      const curRaw = String(get(r, 'currency') ?? '').trim();
-      if (curRaw && !isRub(curRaw)) warnings.push('Реестр, строка ' + r.r + ': указана валюта «' + curRaw + '» — сумма ' + amount + ' учтена как рубли. Укажите сумму в рублях.');
-      const currency = 'RUB';
-      const res = lineByService(budget, get(r, 'line'), get(r, 'org'), opts.defaultOrg);
+      if (!Number.isFinite(amount)) { warnings.push(where + ', строка ' + r.r + ': нет суммы или сумма не число — строка не учтена.'); return; }
+      const currency = curCode(get(r, 'currency'));
+      const purpose = String(get(r, 'purpose') ?? '').trim();
+      const lineText = String(get(r, 'line') ?? '').trim() || purpose;
+      const res = lineByService(budget, lineText, get(r, 'org'), opts.defaultOrg);
       const counterparty = String(get(r, 'counterparty') ?? '').trim();
       const basis = String(get(r, 'basis') ?? '').trim();
       const basisFirst = basis.split(/\r?\n/)[0].trim();
       const reqNo = String(get(r, 'reqNo') ?? '').trim();
       const payStatus = String(get(r, 'payStatus') ?? '').trim();
       const reqStatus = String(get(r, 'reqStatus') ?? '').trim();
-      const base = { row: r.r, line: res.line, why: res.why || '', auto: !!res.auto, line_text: String(get(r, 'line') ?? '').trim(), counterparty, amount, currency, reqNo, reqStatus, payStatus };
+      const base = { row: r.r, line: res.line, why: res.why || '', auto: !!res.auto, line_text: lineText, counterparty, amount, currency, reqNo, reqStatus, payStatus };
       // платёж
-      const payDate = toISODate(get(r, 'payDate'), date1904);
-      const paid = m.payStatus === undefined ? !!payDate : /провед|оплач|исполн|выполн/i.test(payStatus);
-      if (paid && !payDate) warnings.push('Реестр, строка ' + r.r + ': платёж «' + payStatus + '», но нет даты платежа — платёж не учтён.');
-      payments.push({ ...base, date: payDate, paid: paid && !!payDate, doc: reqNo, note: basisFirst });
+      let payDate = toISODate(get(r, 'payDate'), date1904);
+      const paid = hasStatus ? isPaid(payStatus) : !!payDate;
+      if (paid && !payDate) {
+        payDate = toISODate(get(r, 'reqDate'), date1904);
+        warnings.push(where + ', строка ' + r.r + ': платёж «' + payStatus + '», но дата платежа не указана или не распознана — ' + (payDate ? 'взята дата заявки.' : 'платёж не учтён.'));
+      }
+      if (paid && /частичн/i.test(payStatus)) warnings.push(where + ', строка ' + r.r + ': статус «' + payStatus + '» — учтена вся сумма строки, проверьте фактическую.');
+      payments.push({ ...base, date: payDate, paid: paid && !!payDate, doc: reqNo, note: basisFirst || purpose });
       // акт
-      if (/акт/i.test(basis)) {
+      if (ACT.test(basis)) {
         const dm = /от\s*(\d{1,2}[./]\d{1,2}[./]\d{2,4})/i.exec(basis);
         let actDate = dm ? toISODate(dm[1], date1904) : '';
-        if (!actDate) { actDate = toISODate(get(r, 'reqDate'), date1904); warnings.push('Реестр, строка ' + r.r + ': в «Основании» нет даты акта — взята дата заявки.'); }
+        if (!actDate) { actDate = toISODate(get(r, 'reqDate'), date1904); warnings.push(where + ', строка ' + r.r + ': в «Основании» нет даты акта — взята дата заявки.'); }
         const key = normK(counterparty) + '|' + normK(basisFirst) + '|' + amount + '|' + currency.toUpperCase();
         const prev = seen.get(key);
         const act = { ...base, date: actDate, doc: basisFirst, note: reqNo ? 'заявка ' + reqNo : '', dup: !!prev };
-        if (prev) warnings.push('Реестр, строки ' + prev + ' и ' + r.r + ': один и тот же акт («' + basisFirst + '», ' + counterparty + ', ' + amount + ' ' + currency + ') — акт посчитан один раз, а платежи по обеим строкам учтены. Проверьте, нет ли двойной оплаты.');
-        else seen.set(key, r.r);
+        if (prev) warnings.push(where + ', строка ' + r.r + ' повторяет ' + prev + ': один и тот же акт («' + basisFirst + '», ' + counterparty + ', ' + amount + ' ' + currency + ') — акт посчитан один раз, а платежи по обеим строкам учтены. Проверьте, нет ли двойной оплаты.');
+        else seen.set(key, 'строку ' + r.r + ' (' + where + ')');
         acts.push(act);
       }
     });
@@ -484,10 +518,10 @@ footer { font-size: 12.5px; color: var(--muted); }
     return k ? sheets[k] : null;
   };
 
-  function buildModel(wb, fileName, opts) {
+  function buildModel(sources, fileName, opts) {
     const warnings = [];
     let budget = DEFAULT_BUDGET;
-    const bs = findSheet(wb.sheets, 'бюджет');
+    const bs = sources.map((x) => findSheet(x.wb.sheets, 'бюджет')).find(Boolean);
     if (bs) {
       const rows = bs.filter((r) => r.r > 1).map((r) => {
         const id = toNum(r.cells[0]);
@@ -497,38 +531,55 @@ footer { font-size: 12.5px; color: var(--muted); }
         return { id: String(id), org, article, mvz: String(r.cells[3] ?? '').trim(), budget: sum, label: [org, article].filter(Boolean).join(' — ') || 'Статья ' + id };
       }).filter(Boolean);
       if (rows.length) budget = rows; else warnings.push('Лист «Бюджет» пуст — использован утверждённый бюджет СД2027.');
-    } else warnings.push('В файле нет листа «Бюджет» — использован утверждённый бюджет СД2027.');
+    }
 
-    const reg = findRegister(wb.sheets);
-    if (reg) {
-      const out = readRegister(reg, budget, wb.date1904, opts || {}, warnings);
-      return { fileName, format: 'register', sheet: reg.name, loadedAt: new Date().toISOString(), budget, acts: out.acts, payments: out.payments, warnings };
-    }
-    function register(word, title) {
-      const ws = findSheet(wb.sheets, word);
-      if (!ws) { warnings.push('В файле нет листа «' + title + '» и не найден реестр со столбцами «Строка бюджета» и «Сумма».'); return []; }
-      const out = [];
-      ws.filter((r) => r.r > 1).forEach((r) => {
-        const c = r.cells;
-        if (!c.some((v) => v !== undefined && v !== null && String(v).trim() !== '')) return;
-        const date = toISODate(c[0], wb.date1904), amount = toNum(c[4]);
-        if (!date || !Number.isFinite(amount)) {
-          warnings.push('«' + title + '», строка ' + r.r + ': ' + (!date ? 'нет даты или дата не распознана' : 'нет суммы или сумма не число') + ' — строка не учтена.');
-          return;
+    const acts = [], payments = [], seenActs = new Map(), seenPays = new Set();
+    let found = 0, skipped = 0;
+    for (const { name: file, wb } of sources) {
+      const regs = findRegisters(wb.sheets);
+      if (!regs.length) warnings.push('«' + file + '»: не найден лист с реестром. Нужна строка заголовков со столбцом «Сумма» и «Строка бюджета», «Дата платежа» или «Статус платежа». Листы в файле: ' + Object.keys(wb.sheets).join(', ') + '.');
+      for (const reg of regs) {
+        found++;
+        const where = (sources.length > 1 ? file + ', ' : '') + 'лист «' + reg.name + '»';
+        const out = reg.kind === 'register' ? readRegister(reg, budget, wb.date1904, opts || {}, warnings, seenActs, where) : readTemplate(reg, budget, wb.date1904, warnings, where);
+        acts.push(...out.acts);
+        /* Один и тот же платёж на разных листах или в разных файлах считаем один раз. */
+        const fresh = [];
+        for (const p of out.payments) {
+          const k = [p.date, p.amount, p.currency, normK(p.counterparty), normK(p.doc)].join('|');
+          if (p.doc && p.paid && seenPays.has(k)) { skipped++; continue; }
+          if (p.paid) fresh.push(k);
+          payments.push(p);
         }
-        const line = resolveLine(budget, c[1]);
-        out.push({ row: r.r, date, line, line_text: c[1] == null ? '' : String(c[1]).trim(), counterparty: String(c[2] ?? '').trim(), doc: String(c[3] ?? '').trim(), amount, currency: 'RUB', note: String(c[5] ?? '').trim(), paid: true });
-      });
-      return out;
+        fresh.forEach((k) => seenPays.add(k));
+      }
     }
-    const acts = register('акт', 'Акты');
-    const payments = register('плат', 'Платежи');
-    return { fileName, format: 'sheets', loadedAt: new Date().toISOString(), budget, acts, payments, warnings };
+    if (skipped) warnings.push('Платежей, повторённых на другом листе или в другом файле: ' + skipped + ' — каждый посчитан один раз.');
+    if (found && !payments.length) warnings.push('Платежи не найдены: загружены только акты. Выберите файл платежей вместе с файлом актов.');
+    return { fileName, loadedAt: new Date().toISOString(), budget, acts, payments, warnings };
+  }
+
+  /* Листы-шаблоны: Дата, Статья, Контрагент, Документ, Сумма, Примечание. */
+  function readTemplate(reg, budget, date1904, warnings, where) {
+    const out = [];
+    reg.rows.forEach((r) => {
+      const c = r.cells;
+      if (!c.some((v) => v !== undefined && v !== null && String(v).trim() !== '')) return;
+      if (c.some((v) => /^\s*(итого|всего)/i.test(String(v ?? '')))) return;
+      const date = toISODate(c[0], date1904), amount = toNum(c[4]);
+      if (!date || !Number.isFinite(amount)) {
+        warnings.push(where + ', строка ' + r.r + ': ' + (!date ? 'нет даты или дата не распознана' : 'нет суммы или сумма не число') + ' — строка не учтена.');
+        return;
+      }
+      out.push({ row: r.r, date, line: resolveLine(budget, c[1]), line_text: c[1] == null ? '' : String(c[1]).trim(), counterparty: String(c[2] ?? '').trim(), doc: String(c[3] ?? '').trim(), amount, currency: 'RUB', note: String(c[5] ?? '').trim(), paid: true });
+    });
+    return reg.kind === 'acts' ? { acts: out, payments: [] } : { acts: [], payments: out };
   }
 
   /* ---------- Расчёт ---------- */
   const r2 = (x) => Math.round(x * 100) / 100;
   const pct = (a, b) => (b ? Math.round(a / b * 1000) / 10 : 0);
+  const isRub = (c) => !c || /^(rub|rur|руб|₽|р\.?)$/i.test(String(c).trim());
   function toRub(r, rates) {
     if (isRub(r.currency)) return r.amount;
     const k = rates && Number(rates[String(r.currency).trim().toUpperCase()]);
@@ -564,8 +615,18 @@ footer { font-size: 12.5px; color: var(--muted); }
       const s = (rows) => r2(rows.filter((r) => ids.has(r.line) && r.date && r.date <= end && ok(r)).reduce((x, r) => x + r.rub, 0));
       monthly.push({ month: m, acts: s(acts), payments: s(paid) });
     }
+    /* Сверка: каждый платёж либо в сводке, либо в одной из причин. */
+    const recon = { rows: pays.length, counted: { n: 0, sum: 0 }, status: {}, noLine: { n: 0, sum: 0 }, noRate: { n: 0, sum: 0 }, later: { n: 0, sum: 0, max: '' } };
+    pays.forEach((r) => {
+      const add = (o) => { o.n++; if (ok(r)) o.sum = r2(o.sum + r.rub); };
+      if (r.paid === false) add(recon.status[r.payStatus || ''] = recon.status[r.payStatus || ''] || { n: 0, sum: 0 });
+      else if (!ids.has(r.line)) add(recon.noLine);
+      else if (!ok(r)) add(recon.noRate);
+      else if (r.date > asof) { add(recon.later); if (r.date > recon.later.max) recon.later.max = r.date; }
+      else add(recon.counted);
+    });
     const sumK = (k) => r2(unassigned.filter((u) => u.kind === k && ok(u)).reduce((s, u) => s + u.rub, 0));
-    return { lines, total, unassigned, monthly, noRate, acts: conv(model.acts), payments: pays,
+    return { recon, lines, total, unassigned, monthly, noRate, acts: conv(model.acts), payments: pays,
       unassignedSum: { acts: sumK('Акт'), payments: sumK('Платёж'), pending: sumK('Заявка в работе') } };
   }
 
@@ -593,48 +654,75 @@ footer { font-size: 12.5px; color: var(--muted); }
   const now = new Date();
   const TODAY = iso(now);
   const MON = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-  const STORE = 'budget2027.model.v2', SET = 'budget2027.settings.v1';
+  const STORE = 'budget2027.model.v3', SET = 'budget2027.settings.v1';
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* нет хранилища */ } } };
 
   let settings = Object.assign({ defaultOrg: 'И ООО', usd: null, usdSrc: '', usdFor: '' }, store.get(SET) || {});
   let model = { fileName: null, loadedAt: null, budget: C.DEFAULT_BUDGET, acts: [], payments: [], warnings: [] };
   let wbCache = null;
   let asof = TODAY, tab = 'acts', filter = '', result = null;
-  let source = 'none', shared = null; // shared = { model, publishedAt }
   const saved = store.get(STORE);
-  if (saved && saved.model && saved.model.budget) { model = saved.model; source = 'local'; }
+  if (saved && saved.model && saved.model.budget) { model = saved.model; }
 
-  /* ---------- Общие данные (data.json рядом со страницей) ---------- */
-  async function loadShared() {
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-    try {
-      const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!r.ok) return;
-      const j = await r.json();
-      if (!j || !j.model || !Array.isArray(j.model.budget)) return;
-      shared = { model: j.model, publishedAt: j.publishedAt || '' };
-      model = shared.model; source = 'shared'; wbCache = null;
-      render();
-    } catch (e) { /* общих данных нет — работаем локально */ }
+  const BUDGET_USD = 85; /* курс, заложенный в утверждённый бюджет */
+  const usdNow = () => Number(settings.usd) > 0 ? { v: Number(settings.usd), src: settings.usdSrc } : { v: BUDGET_USD, src: 'бюджетный курс, курс ЦБ не получен' };
+  const rates = () => ({ ...(settings.fx || {}), USD: usdNow().v });
+
+  /* ---------- Курс ЦБ РФ на вчера ---------- */
+  async function fetchCbr(auto) {
+    const keepUsd = auto === true && settings.usd && settings.usdSrc === 'введён вручную';
+    const src = $('usd-src');
+    const y = new Date(now); y.setDate(y.getDate() - 1);
+    const want = iso(y);
+    src.textContent = 'Запрашиваю курс ЦБ РФ на ' + ddmm(want) + '…';
+    for (let i = 0; i < 10; i++) {
+      const d = new Date(y); d.setDate(d.getDate() - i);
+      const url = 'https://www.cbr-xml-daily.ru/archive/' + d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + '/daily_json.js';
+      try {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (r.status === 404) continue;
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        const u = j && j.Valute && j.Valute.USD;
+        if (!u) throw new Error('нет USD');
+        const v = Math.round(u.Value / (u.Nominal || 1) * 10000) / 10000;
+        settings.fx = {};
+        for (const k in j.Valute) settings.fx[k] = j.Valute[k].Value / (j.Valute[k].Nominal || 1);
+        settings.fxFor = want;
+        src.classList.remove('err');
+        if (keepUsd) { store.set(SET, settings); render(); return; }
+        settings.usd = v;
+        settings.usdFor = want;
+        settings.usdSrc = 'ЦБ РФ, курс на ' + ddmm(iso(d)) + (i ? ' (последний установленный до ' + ddmm(want) + ')' : '');
+        store.set(SET, settings);
+        $('usd').value = nf4.format(v);
+        render();
+        return;
+      } catch (e) {
+        src.textContent = 'Не удалось получить курс ЦБ (' + (e.message || e) + '). Введите курс вручную.' + ' Сейчас используется ' + nf4.format(usdNow().v) + ' ₽ (' + usdNow().src + ').';
+        src.classList.add('err');
+        return;
+      }
+    }
+    src.textContent = 'Курс ЦБ за последние 10 дней не найден. Введите курс вручную.';
   }
-
-  const rates = () => ({});
 
   /* ---------- Загрузка файла ---------- */
   function rebuild() {
     if (!wbCache) return;
-    model = C.buildModel(wbCache.wb, wbCache.name, { defaultOrg: settings.defaultOrg });
-    source = 'local';
+    model = C.buildModel(wbCache.sources, wbCache.name, { defaultOrg: settings.defaultOrg });
     store.set(STORE, { model });
   }
-  async function loadFile(file) {
+  async function loadFiles(files) {
     const info = $('fileinfo');
     info.classList.remove('err');
-    info.textContent = 'Читаю «' + file.name + '»…';
+    info.textContent = 'Читаю: ' + files.map((f) => f.name).join(', ') + '…';
     try {
-      if (!/\.xlsx$/i.test(file.name)) throw new Error('Нужен файл Excel в формате .xlsx. Если у вас .xls, сохраните его в Excel как .xlsx.');
+      if (files.some((f) => !/\.xlsx$/i.test(f.name))) throw new Error('Нужен файл Excel в формате .xlsx. Если у вас .xls, сохраните его в Excel как .xlsx.');
       if (typeof DecompressionStream === 'undefined') throw new Error('Браузер слишком старый для чтения .xlsx. Откройте страницу в актуальной версии Chrome, Edge, Яндекс Браузера или Firefox.');
-      wbCache = { wb: await C.readXlsx(await file.arrayBuffer()), name: file.name };
+      const sources = [];
+      for (const f of files) sources.push({ name: f.name, wb: await C.readXlsx(await f.arrayBuffer()) });
+      wbCache = { sources, name: files.map((f) => f.name).join(', ') };
       rebuild();
       render();
     } catch (e) {
@@ -643,11 +731,11 @@ footer { font-size: 12.5px; color: var(--muted); }
     }
   }
   $('pick').addEventListener('click', () => $('file').click());
-  $('file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+  $('file').addEventListener('change', (e) => { const f = [...e.target.files]; if (f.length) loadFiles(f); e.target.value = ''; });
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (t === 'drop' || e.target === document.documentElement) drop.classList.remove('over'); }));
-  document.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) loadFile(f); });
+  document.addEventListener('drop', (e) => { const f = e.dataTransfer ? [...e.dataTransfer.files] : []; if (f.length) loadFiles(f); });
 
   /* ---------- Управление ---------- */
   const asofInput = $('asof');
@@ -665,9 +753,18 @@ footer { font-size: 12.5px; color: var(--muted); }
   orgSel.value = settings.defaultOrg || '';
   orgSel.addEventListener('change', () => {
     settings.defaultOrg = orgSel.value; store.set(SET, settings);
-    if (wbCache) rebuild(); else if (model.fileName && source === 'local') $('fileinfo').textContent = 'Организация изменена — откройте файл реестра заново, чтобы пересчитать.';
+    if (wbCache) rebuild(); else if (model.fileName) $('fileinfo').textContent = 'Организация изменена — откройте файл реестра заново, чтобы пересчитать.';
     render();
   });
+  const usdIn = $('usd');
+  usdIn.value = settings.usd ? nf4.format(settings.usd) : '';
+  usdIn.addEventListener('change', () => {
+    const v = C.toNum(usdIn.value);
+    if (v > 0) { settings.usd = v; settings.usdSrc = 'введён вручную'; settings.usdFor = ''; store.set(SET, settings); $('usd-src').classList.remove('err'); }
+    usdIn.value = settings.usd ? nf4.format(settings.usd) : '';
+    render();
+  });
+  $('usd-cbr').addEventListener('click', fetchCbr);
 
   document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
     tab = b.dataset.tab;
@@ -676,88 +773,103 @@ footer { font-size: 12.5px; color: var(--muted); }
   }));
   $('regfilter').addEventListener('change', (e) => { filter = e.target.value; renderRegisters(); });
 
-  $('csv').addEventListener('click', async () => {
-    if (!result) return;
-    const num = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
-    const clean = (v) => String(v).replace(/[\t\r\n]+/g, ' ');
-    const rows = [['Исполнение бюджета 2027 на ' + ddmm(asof)],
-      ['№', 'Статья', 'Бюджет', 'Акты', 'Платежи', 'Бюджет − акты', 'Бюджет − платежи', '% актов', '% оплат', 'Заявки в работе']];
-    [...result.lines, result.total].forEach((r) => rows.push([r.id === 'ИТОГО' ? '' : r.id, r.label, num(r.budget), num(r.acts), num(r.payments), num(r.left_acts), num(r.left_pay), num(r.pct_acts), num(r.pct_pay), num(r.pending)]));
-    if (result.unassigned.length) rows.push([], ['Не отнесены к статье: актов ' + num(result.unassignedSum.acts) + ', платежей ' + num(result.unassignedSum.payments) + ', заявок в работе ' + num(result.unassignedSum.pending)]);
-    const text = rows.map((r) => r.map(clean).join('\t')).join('\r\n');
-    const b = $('csv'), label = b.textContent;
-    try { await navigator.clipboard.writeText(text); b.textContent = 'Скопировано — вставьте в Excel'; }
-    catch (e) { b.textContent = 'Не удалось скопировать'; }
-    setTimeout(() => { b.textContent = label; }, 2500);
-  });
-
-  /* ---------- Публикация через GitHub ---------- */
-  const GH = 'budget2027.github.v1';
-  let gh = Object.assign({ repo: '', branch: 'main', token: '', ok: false }, store.get(GH) || {});
-  if (!gh.repo && /\.github\.io$/i.test(location.hostname)) {
-    const owner = location.hostname.split('.')[0];
-    const seg = location.pathname.split('/').filter(Boolean)[0];
-    gh.repo = owner + '/' + (seg && !/\.html?$/i.test(seg) ? seg : owner + '.github.io');
+  /* ---------- Выгрузка в Excel ---------- */
+  const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const enc = new TextEncoder();
+  const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc32 = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zip(files) {
+    const parts = [], dir = []; let off = 0, dsize = 0;
+    files.forEach(([name, text]) => {
+      const n = enc.encode(name), d = enc.encode(text), c = crc32(d);
+      const head = (sig, extra) => { const h = new DataView(new ArrayBuffer(extra ? 46 : 30)); let p = 0;
+        const u2 = (v) => { h.setUint16(p, v, true); p += 2; }, u4 = (v) => { h.setUint32(p, v, true); p += 4; };
+        u4(sig); if (extra) u2(20); u2(20); u2(0x800); u2(0); u2(0); u2(0x21); u4(c); u4(d.length); u4(d.length); u2(n.length); u2(0);
+        if (extra) { u2(0); u2(0); u2(0); u4(0); u4(off); } return new Uint8Array(h.buffer); };
+      dir.push(head(0x02014b50, true), n); dsize += 46 + n.length;
+      parts.push(head(0x04034b50, false), n, d); off += 30 + n.length + d.length;
+    });
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, dsize, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...dir, new Uint8Array(e.buffer)], { type: XLSX_MIME });
   }
-  const admin = $('admin');
-  const showAdmin = () => { admin.hidden = false; };
-  if (location.hash === '#admin' || gh.token) showAdmin();
-  $('admin-link').addEventListener('click', (e) => { e.preventDefault(); showAdmin(); admin.scrollIntoView({ behavior: 'smooth' }); });
-  $('gh-repo').value = gh.repo; $('gh-branch').value = gh.branch || 'main'; $('gh-token').value = gh.token ? '••••••••' : '';
-  const ghStatus = (t, bad) => { const p = $('gh-status'); p.textContent = t; p.classList.toggle('err', !!bad); };
-  const api = (path, opt = {}) => fetch('https://api.github.com' + path, Object.assign({}, opt, { headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + gh.token, 'X-GitHub-Api-Version': '2022-11-28' }, opt.headers || {}) }));
-  const repoPath = () => gh.repo.split('/').map(encodeURIComponent).join('/');
-
-  async function checkToken() {
-    if (!gh.token || !/^[^/\s]+\/[^/\s]+$/.test(gh.repo)) { gh.ok = false; ghStatus(gh.token ? 'Укажите репозиторий в виде логин/имя.' : 'Ключ не задан.', !!gh.token); updatePublish(); return; }
-    ghStatus('Проверяю ключ…');
+  const xesc = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const colL = (i) => String.fromCharCode(65 + i);
+  /* Стили: 0 обычный, 1 заголовок, 2 шапка, 3 деньги, 4 процент, 5 дата, 6 итог-текст, 7 итог-деньги, 8 итог-процент, 9 пояснение, 10 текст с переносом */
+  const S = { title: 1, head: 2, money: 3, pct: 4, date: 5, tText: 6, tMoney: 7, tPct: 8, note: 9, text: 10 };
+  const c = (v, st, f) => ({ v, st, f });
+  const dateC = (s2) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s2 || ''); return m ? c(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 + 25569, S.date) : c('', S.text); };
+  function sheetXml(sh) {
+    const rows = sh.rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((x, ci) => {
+      const a = ' r="' + colL(ci) + (ri + 1) + '" s="' + (x.st || 0) + '"';
+      if (typeof x.v === 'number' && Number.isFinite(x.v)) return '<c' + a + '>' + (x.f ? '<f>' + x.f + '</f>' : '') + '<v>' + x.v + '</v></c>';
+      return x.v === '' || x.v == null ? '<c' + a + '/>' : '<c' + a + ' t="inlineStr"><is><t xml:space="preserve">' + xesc(x.v) + '</t></is></c>';
+    }).join('') + '</row>').join('');
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><tabColor rgb="FF2D6A4F"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="' + sh.freeze + '" topLeftCell="A' + (sh.freeze + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+      sh.cols.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + rows + '</sheetData>' +
+      (sh.filter ? '<autoFilter ref="' + sh.filter + '"/>' : '') + '<pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>';
+  }
+  function stylesXml() {
+    const font = (x) => '<font>' + (x.b ? '<b/>' : '') + '<sz val="' + (x.sz || 11) + '"/><color rgb="FF' + (x.c || '1F2B23') + '"/><name val="Calibri"/></font>';
+    const fill = (h) => '<fill><patternFill patternType="solid"><fgColor rgb="FF' + h + '"/></patternFill></fill>';
+    const side = (t) => '<' + t + ' style="thin"><color rgb="FFC9D6C6"/></' + t + '>';
+    const xf = (n, f, fl, b, al) => '<xf numFmtId="' + n + '" fontId="' + f + '" fillId="' + fl + '" borderId="' + b + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"' + (al || '') + '/></xf>';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00;[Red]\\-#,##0.00"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="5">' +
+      font({}) + font({ b: 1, sz: 14, c: '1B4332' }) + font({ b: 1, c: 'FFFFFF' }) + font({ b: 1 }) + font({ sz: 10, c: '57685C' }) + '</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fill('2D6A4F') + fill('D8E2D4') +
+      '</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + ['left', 'right', 'top', 'bottom'].map(side).join('') + '<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">' +
+      xf(0, 0, 0, 0) + xf(0, 1, 0, 0) + xf(0, 2, 2, 1, ' horizontal="center" wrapText="1"') + xf(164, 0, 0, 1) + xf(165, 0, 0, 1) + xf(14, 0, 0, 1) + xf(0, 3, 3, 1) + xf(164, 3, 3, 1) + xf(165, 3, 3, 1) + xf(0, 4, 0, 0) + xf(0, 0, 0, 1, ' wrapText="1"') +
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  }
+  function summaryWorkbook() {
+    const n = result.lines.length, f0 = 5, fl = f0 + n - 1, u = usdNow(), q = result.recon;
+    const hd = (a) => a.map((x) => c(x, S.head));
+    const line = (r, i, t) => { const k = f0 + i, M = t ? S.tMoney : S.money, P = t ? S.tPct : S.pct, T = t ? S.tText : S.text;
+      const sum = (L) => (t ? 'SUM(' + L + f0 + ':' + L + fl + ')' : null);
+      return [c(t ? '' : Number(r.id) || r.id, T), c(r.label, T), c(r.budget, M, sum('C')), c(r.acts, M, sum('D')), c(r.payments, M, sum('E')), c(r.left_acts, M, 'C' + k + '-D' + k), c(r.left_pay, M, 'C' + k + '-E' + k),
+        c(r.budget ? r.acts / r.budget : 0, P, 'IF(C' + k + '=0,0,D' + k + '/C' + k + ')'), c(r.budget ? r.payments / r.budget : 0, P, 'IF(C' + k + '=0,0,E' + k + '/C' + k + ')'), c(r.pending, M, sum('J'))]; };
+    const note = (x) => [c(x, S.note)];
+    const sum = [[c('Исполнение бюджета департамента 2027 на ' + ddmm(asof), S.title)], note('Суммы в рублях, нарастающим итогом. Курс USD ' + nf4.format(u.v) + ' ₽ (' + u.src + ').' + (model.fileName ? ' Источник: ' + model.fileName : '')), [],
+      hd(['№', 'Статья', 'Бюджет', 'Акты', 'Платежи', 'Бюджет − акты', 'Бюджет − платежи', '% актов', '% оплат', 'Заявки в работе']),
+      ...result.lines.map((r, i) => line(r, i, false)), line(result.total, n, true), []];
+    if (q.rows) sum.push(note('Платежи: строк в файле ' + q.rows + ', учтено ' + q.counted.n + '; позже даты расчёта ' + q.later.n + ', без статьи ' + q.noLine.n + ', без курса ' + q.noRate.n + '.'));
+    const lab = new Map(model.budget.map((b) => [b.id, b.label]));
+    const reg = (rows, head, get) => [hd(head), ...rows.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).map(get)];
+    const num = (v) => (Number.isFinite(v) ? c(v, S.money) : c('нет курса', S.text));
+    const t = (v) => c(v || '', S.text);
+    const used = (r, good) => t(!good ? 'нет' : !lab.has(r.line) ? 'нет — без статьи' : !Number.isFinite(r.rub) ? 'нет — нет курса' : !r.date || r.date > asof ? 'нет — позже даты расчёта' : 'да');
+    const acts = reg(result.acts, ['Дата акта', 'Статья', 'Контрагент', 'Акт', 'Сумма', 'Валюта', 'В рублях', 'Учтён в сводке'], (r) => [dateC(r.date), t(lab.get(r.line) || 'Не определена: ' + (r.line_text || 'не указана')), t(r.counterparty), t(r.doc), num(r.amount), t(r.currency), num(r.rub), r.dup ? t('нет — повтор') : used(r, true)]);
+    const pays = reg(result.payments, ['Дата платежа', 'Статья', 'Контрагент', 'Заявка', 'Сумма', 'Валюта', 'В рублях', 'Статус платежа', 'Учтён в сводке', 'Основание'], (r) => [dateC(r.date), t(lab.get(r.line) || 'Не определена: ' + (r.line_text || 'не указана')), t(r.counterparty), t(r.doc), num(r.amount), t(r.currency), num(r.rub), t(r.payStatus), r.paid === false ? t('нет — не проведён') : used(r, true), t(r.note)]);
+    const sheets = [{ name: 'Сводка', rows: sum, freeze: 4, cols: [5, 32, 17, 17, 17, 17, 18, 10, 10, 17] }];
+    if (result.acts.length) sheets.push({ name: 'Учёт актов', rows: acts, freeze: 1, cols: [13, 30, 28, 34, 16, 9, 17, 22], filter: 'A1:H' + acts.length });
+    if (result.payments.length) sheets.push({ name: 'Учёт платежей', rows: pays, freeze: 1, cols: [13, 30, 28, 16, 16, 9, 17, 18, 24, 40], filter: 'A1:J' + pays.length });
+    const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', O = 'http://schemas.openxmlformats.org/', RT = O + 'officeDocument/2006/relationships';
+    return zip([
+      ['[Content_Types].xml', X + '<Types xmlns="' + O + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>'],
+      ['_rels/.rels', X + '<Relationships xmlns="' + O + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RT + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', X + '<workbook xmlns="' + O + 'spreadsheetml/2006/main" xmlns:r="' + RT + '"><sheets>' + sheets.map((s2, i) => '<sheet name="' + s2.name + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets><calcPr fullCalcOnLoad="1"/></workbook>'],
+      ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="' + O + 'package/2006/relationships">' + sheets.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + RT + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId99" Type="' + RT + '/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', stylesXml()],
+      ...sheets.map((s2, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s2)]),
+    ]);
+  }
+  /* Внутри Claude файлы сохраняются через его окно подтверждения, на обычном сайте — как обычная загрузка. */
+  let hostSave = null;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { hostSave = d; }, () => {});
+  $('xlsx').addEventListener('click', async () => {
+    const msg = $('xlsx-msg'); msg.classList.remove('err'); msg.textContent = '';
+    const filename = 'Исполнение бюджета 2027 на ' + ddmm(asof) + '.xlsx';
     try {
-      const r = await api('/repos/' + repoPath());
-      if (r.status === 401) throw new Error('ключ недействителен или истёк');
-      if (r.status === 404) throw new Error('репозиторий не найден или ключ не даёт к нему доступа');
-      if (!r.ok) throw new Error('GitHub ответил ' + r.status);
-      const j = await r.json();
-      if (j.permissions && j.permissions.push === false) throw new Error('у ключа нет права записи (нужно Contents: Read and write)');
-      gh.ok = true; ghStatus('Ключ работает: можно публиковать в ' + j.full_name + '.');
-    } catch (e) { gh.ok = false; ghStatus('Ключ не подходит: ' + (e.message || e) + '.', true); }
-    store.set(GH, gh); updatePublish();
-  }
-  function updatePublish() {
-    const b = $('gh-publish');
-    if (!b) return;
-    b.disabled = !(gh.ok && source === 'local' && model.fileName);
-    b.title = !gh.ok ? 'Сначала сохраните рабочий ключ' : source !== 'local' ? 'Сначала откройте реестр у себя' : '';
-  }
-  $('gh-save').addEventListener('click', () => {
-    gh.repo = $('gh-repo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
-    gh.branch = $('gh-branch').value.trim() || 'main';
-    const t = $('gh-token').value.trim();
-    if (t && !/^•+$/.test(t)) gh.token = t;
-    $('gh-token').value = gh.token ? '••••••••' : '';
-    store.set(GH, gh); checkToken();
+      const data = summaryWorkbook();
+      if (hostSave) await hostSave.save({ filename, data });
+      else if (window.claude && window.claude.use) throw new Error('сохранение здесь недоступно, откройте страницу отдельно');
+      else {
+        const a = el('a'); a.href = URL.createObjectURL(data); a.download = filename;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+      msg.textContent = 'Сводка выгружена: ' + filename;
+    } catch (e) { msg.classList.add('err'); msg.textContent = 'Файл не сохранён: ' + (e && e.message ? e.message : e); }
   });
-  $('gh-forget').addEventListener('click', () => { gh.token = ''; gh.ok = false; store.set(GH, gh); $('gh-token').value = ''; ghStatus('Ключ удалён из этого браузера.'); updatePublish(); });
-  const b64 = (str) => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); };
-  $('gh-publish').addEventListener('click', async () => {
-    const st = $('gh-pubstatus'), btn = $('gh-publish');
-    if (!(gh.ok && source === 'local')) return;
-    btn.disabled = true; st.classList.remove('err'); st.textContent = 'Публикую…';
-    try {
-      const path = '/repos/' + repoPath() + '/contents/data.json';
-      let sha;
-      const g = await api(path + '?ref=' + encodeURIComponent(gh.branch));
-      if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error('не удалось прочитать текущие данные (' + g.status + ')');
-      const payload = { version: 1, publishedAt: new Date().toISOString(), model };
-      const body = { message: 'Обновление данных бюджета 2027: ' + (model.fileName || ''), content: b64(JSON.stringify(payload)), branch: gh.branch };
-      if (sha) body.sha = sha;
-      const p = await api(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (!p.ok) { let m = ''; try { m = (await p.json()).message; } catch (e) { /* пусто */ } throw new Error('GitHub ответил ' + p.status + (m ? ': ' + m : '')); }
-      shared = { model, publishedAt: payload.publishedAt }; source = 'shared';
-      st.textContent = 'Опубликовано ' + new Date(payload.publishedAt).toLocaleString('ru-RU') + '. Коллеги увидят новые данные через 1–10 минут (GitHub обновляет сайт не мгновенно).';
-      render();
-    } catch (e) { st.classList.add('err'); st.textContent = 'Не опубликовано: ' + (e.message || e) + '.'; updatePublish(); }
-  });
-  $('back-shared').addEventListener('click', () => { if (!shared) return; model = shared.model; source = 'shared'; wbCache = null; render(); });
 
   /* ---------- Отрисовка ---------- */
   function render() {
@@ -765,18 +877,16 @@ footer { font-size: 12.5px; color: var(--muted); }
     const t = result.total;
     $('asof-label').textContent = ddmm(asof);
 
+    const src = $('usd-src');
+    if (!src.classList.contains('err')) src.textContent = '1 USD = ' + nf4.format(usdNow().v) + ' ₽ · ' + usdNow().src;
 
     const info = $('fileinfo');
-    $('back-shared').hidden = !(shared && source === 'local');
     if (model.fileName) {
       info.classList.remove('err');
       const nPaid = model.payments.filter((p) => p.paid !== false).length;
       const nPend = model.payments.length - nPaid;
-      const counts = ' · актов ' + model.acts.filter((a) => !a.dup).length + ', проведённых платежей ' + nPaid + (nPend ? ', заявок в работе ' + nPend : '') + '.';
-      if (source === 'shared') info.replaceChildren('Общие данные: ', el('b', null, model.fileName), ' · опубликованы ' + (shared.publishedAt ? new Date(shared.publishedAt).toLocaleString('ru-RU') : '—') + counts);
-      else info.replaceChildren('Открыт у вас: ', el('b', null, model.fileName), ' · ' + new Date(model.loadedAt).toLocaleString('ru-RU') + counts + (shared ? ' Другие видят общие данные, пока вы их не опубликуете.' : ''));
+      info.replaceChildren('Файл: ', el('b', null, model.fileName), ' · загружен ' + new Date(model.loadedAt).toLocaleString('ru-RU') + ' · актов ' + model.acts.filter((a) => !a.dup).length + ', проведённых платежей ' + nPaid + (nPend ? ', заявок в работе ' + nPend : '') + '. Чтобы обновить — откройте файл снова.');
     }
-    updatePublish();
 
     const lead = $('lead');
     if (!t.acts && !t.payments) {
@@ -789,6 +899,7 @@ footer { font-size: 12.5px; color: var(--muted); }
 
     const wl = $('warnlist'); wl.replaceChildren();
     const w = [...(model.warnings || [])];
+    if (result.noRate.length) w.unshift('Нет курса для валют: ' + result.noRate.join(', ') + ' — эти суммы не вошли в расчёт. Нажмите «Курс ЦБ на вчера».');
     w.slice(0, 50).forEach((x) => wl.append(el('li', null, x)));
     if (w.length > 50) wl.append(el('li', null, '…и ещё ' + (w.length - 50)));
     $('warns').hidden = !w.length;
@@ -806,7 +917,7 @@ footer { font-size: 12.5px; color: var(--muted); }
       tiles.append(c);
     });
 
-    renderBars(); renderSummary(); renderUnassigned(); renderChart(); renderFilter(); renderRegisters();
+    renderBars(); renderSummary(); renderRecon(); renderUnassigned(); renderChart(); renderFilter(); renderRegisters();
   }
 
   function tipRows(tip, title, rows) {
@@ -848,6 +959,25 @@ footer { font-size: 12.5px; color: var(--muted); }
         .forEach(([v, c]) => tr.append(el('td', c || null, v)));
       tb.append(tr);
     });
+  }
+
+  function renderRecon() {
+    const box = $('recon'), q = result.recon;
+    box.hidden = !q.rows; box.replaceChildren();
+    if (!q.rows) return;
+    const p = el('div'); p.append(el('b', null, 'Сверка платежей: '), 'в файле строк ' + q.rows + ', в сводке учтено ' + q.counted.n + ' на ' + rub(q.counted.sum) + '.');
+    box.append(p);
+    const ul = el('ul'), li = (t, o) => { const x = el('li', null, t + ': ' + o.n + ' на ' + rub(o.sum)); ul.append(x); return x; };
+    if (q.later.n) {
+      const x = li('Не учтены — дата платежа позже даты расчёта ' + ddmm(asof), q.later);
+      const b = el('button', 'btn no-print', 'Рассчитать на ' + ddmm(q.later.max)); b.type = 'button';
+      b.addEventListener('click', () => { asof = q.later.max; asofInput.value = asof; render(); });
+      x.append(b);
+    }
+    if (q.noLine.n) li('Не учтены — не определена статья бюджета (список ниже)', q.noLine);
+    if (q.noRate.n) ul.append(el('li', null, 'Не учтены — нет курса валюты (' + result.noRate.join(', ') + '): ' + q.noRate.n));
+    Object.keys(q.status).forEach((k) => li('Не учтены — ' + (k ? 'статус «' + k + '»' : 'статус платежа не заполнен'), q.status[k]));
+    if (ul.children.length) box.append(ul);
   }
 
   function renderUnassigned() {
@@ -921,6 +1051,7 @@ footer { font-size: 12.5px; color: var(--muted); }
   function renderRegisters() {
     const ids = new Set(model.budget.map((b) => b.id));
     const lab = new Map(model.budget.map((b) => [b.id, b.id + '. ' + b.label]));
+    const orig = (r) => (String(r.currency || 'RUB').toUpperCase() === 'RUB' ? money(r.amount) + ' ₽' : money(r.amount) + ' ' + r.currency);
     [['acts', 'актов'], ['payments', 'платежей']].forEach(([k, word]) => {
       const all = result[k] || [];
       const rows = all.filter((r) => !filter || (filter === '?' ? !ids.has(r.line) : r.line === filter))
@@ -932,7 +1063,7 @@ footer { font-size: 12.5px; color: var(--muted); }
         const lineCell = el('td', known ? null : 'neg', known || ('? ' + (r.line_text || 'не указана')));
         if (!known && r.why) lineCell.append(el('div', 'tag', r.why));
         else if (known && r.auto) lineCell.append(el('div', 'tag', 'организация по умолчанию'));
-        const cells = [el('td', 'tag', String(r.row)), el('td', null, r.date ? ddmm(r.date) : '—'), lineCell, el('td', null, r.counterparty), el('td', null, r.doc), el('td', 'r', rub(r.rub))];
+        const cells = [el('td', 'tag', String(r.row)), el('td', null, r.date ? ddmm(r.date) : '—'), lineCell, el('td', null, r.counterparty), el('td', null, r.doc), el('td', 'r', orig(r)), el('td', 'r', rub(r.rub))];
         if (k === 'acts') cells.push(el('td', null, (r.dup ? 'повтор акта — не учтён. ' : '') + (r.note || '')));
         else cells.push(el('td', null, r.payStatus || (r.paid === false ? 'не оплачен' : 'проведён')), el('td', null, r.note || ''));
         tr.append(...cells);
@@ -950,8 +1081,7 @@ footer { font-size: 12.5px; color: var(--muted); }
   let rt;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderChart, 120); });
   render();
-  loadShared();
-  if (gh.token) checkToken();
+  if (!settings.usd || settings.usdFor !== iso(new Date(now.getTime() - 86400000))) { if (settings.usdSrc !== 'введён вручную' || settings.fxFor !== iso(new Date(now.getTime() - 86400000))) fetchCbr(true); }
 })();
 </script>
 </body>
